@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>自主神经如何参与性唤醒、放松与炎症调节 | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        自主神经如何参与性唤醒、放松与炎症调节
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        自主神经如何参与性唤醒、放松与炎症调节
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-06</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>5 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>1.6k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <p>性唤醒时，生殖器局部可以充血，全身的心率和呼吸也可以同时加快。要理解这些变化，需要区分局部血流、全身反应和主观感受。同样，呼吸放慢带来的舒适感，和临床研究中用电刺激调节炎症，涉及不同的过程和证据。</p>
+<h2 id="性唤醒中的交感、副交感和体神经"><a href="#性唤醒中的交感、副交感和体神经" class="headerlink" title="性唤醒中的交感、副交感和体神经"></a>性唤醒中的交感、副交感和体神经</h2><p>与盆腔有关的交感通路起自胸腰段脊髓，部分纤维经腹下神经到达盆丛。副交感通路起自骶段 S2–S4，经盆内脏神经进入盆丛。阴部神经属于体神经，传递外生殖器的部分感觉，也支配参与性反应的会阴肌。视觉、听觉、想象和触觉都可能参与唤醒，由大脑与脊髓共同处理。 <a target="_blank" rel="noopener" href="https://doi.org/10.1093/sxmrev/qeaf030">国际性医学会诊共识</a></p>
+<p>Masters 与 Johnson 的经典模型用兴奋、平台、高潮和消退四个阶段描述常见变化。性欲有时先于身体反应出现，有时在互动中逐渐形成。阶段的强度、顺序和持续时间会随人和情境变化。</p>
+<ul>
+<li><strong>兴奋与持续唤醒。</strong> 静息时，交感神经释放的去甲肾上腺素有助于维持勃起组织的平滑肌张力。唤醒时，盆腔副交感通路参与调节，局部神经末梢释放的一氧化氮（NO）使平滑肌舒张、血流增加。阴茎或阴蒂可发生勃起，阴道可出现润滑。与此同时，心率、呼吸和肌肉紧张度也可能增加。 <a target="_blank" rel="noopener" href="https://doi.org/10.1093/sxmrev/qeaf030">国际性医学会诊共识</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/1378650/">一氧化氮与阴茎勃起的原始研究</a></li>
+<li><strong>高潮及射精。</strong> 射精可以分成发射与排出两个阶段。发射主要由交感神经介导，输精管和附属性腺等参与将精液送入后尿道。排出涉及阴部神经介导的会阴肌节律性收缩。女性高潮也可伴随盆底节律性收缩，收缩次数、间隔和强度因人而异。 <a target="_blank" rel="noopener" href="https://auau.auanet.org/sites/default/files/media/2023-08/Disorders%20of%20Ejaculation_%20An%20AUA_SMSNA%20Guideline%20%282020%29%20-%20American%20Urological%20Association.pdf#page=6">AUA&#x2F;SMSNA 射精障碍指南</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/7181645/">女性高潮时盆底收缩的测量研究</a></li>
+<li><strong>消退与恢复。</strong> 刺激结束后，局部舒张信号减弱，交感张力参与勃起消退，心率和呼吸逐步回落。部分人在高潮或射精后会经历一段反应减弱的时间，恢复节奏各异。 <a target="_blank" rel="noopener" href="https://doi.org/10.1093/sxmrev/qeaf030">国际性医学会诊共识</a></li>
+</ul>
+<h2 id="紧张时，先问对方想要什么"><a href="#紧张时，先问对方想要什么" class="headerlink" title="紧张时，先问对方想要什么"></a>紧张时，先问对方想要什么</h2><p>压力可能影响注意力和性反应。一项比较不同慢性压力水平的研究发现，高压力组女性的生殖器唤醒反应较低，分心与这一差异有关。压力反应还涉及下丘脑、垂体和肾上腺轴，皮质醇由肾上腺皮质分泌。个体感受需要通过交流确认，勃起、润滑等身体反应也可能与主观体验不同步。 <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4199300/">慢性压力与性反应研究</a> · <a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/books/NBK278995/">压力的内分泌生理</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/20049519/">主观与生殖器唤醒的一致性研究</a></p>
+<ul>
+<li><strong>先给选择。</strong> 可以问“你想牵手、抱一会儿，还是想自己待会儿？”得到明确同意后再接触。改变部位或力度前再问一句，对方犹豫或提出暂停时就停下来。放松、性唤醒和同意是三件事，下一步以双方当下的意愿为准。</li>
+<li><strong>呼吸以舒服为准。</strong> 愿意的话，可以各自放慢呼吸，让呼气自然长一点。一项随机研究发现，规律练习以呼气为重点的呼吸方式，可以改善积极情绪并降低呼吸频率。研究测量的是情绪与生理指标，性唤醒属于另一个待验证的问题。 <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/36630953/">呼吸练习随机研究</a></li>
+<li><strong>触碰以当下体验为准。</strong> 手掌、前臂、肩背或头部都可以由对方选择。用舒服的力度，随时问感受，也可以到此为止。把注意力放回触感和舒适度，这借鉴了感官聚焦练习里减轻表现压力的思路。请避开按压颈侧的颈动脉窦区域。颈动脉窦按摩用于特定临床检查，需要先筛查风险并监测心率和血压。日常触碰的直接用途是交流与舒适感。 <a target="_blank" rel="noopener" href="https://health.cornell.edu/sites/health/files/pdf-library/sensate-focus.pdf">康奈尔大学健康中心：感官聚焦</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/42204029/">颈动脉窦按摩临床共识</a></li>
+</ul>
+<h2 id="迷走神经如何参与炎症调节"><a href="#迷走神经如何参与炎症调节" class="headerlink" title="迷走神经如何参与炎症调节"></a>迷走神经如何参与炎症调节</h2><p>感染或损伤会引起免疫反应，免疫细胞可释放肿瘤坏死因子（TNF-α）等促炎信号。动物实验显示，在大鼠内毒素模型中，电刺激迷走神经可以降低 TNF 反应。在另一项小鼠实验中，乙酰胆碱抑制巨噬细胞释放 TNF 的作用依赖 α7 烟碱型乙酰胆碱受体（α7nAChR）。这类研究把神经信号、乙酰胆碱和免疫细胞的细胞因子释放联系起来。 <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/10839541/">Borovikova 等，大鼠电刺激实验</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12508119/">Wang 等，α7 受体研究</a></p>
+<p>以脾脏为例，一项小鼠研究发现，能合成乙酰胆碱的 T 细胞参与传递神经信号，进而影响巨噬细胞释放 TNF。另一项大鼠研究则发现，在其内毒素实验条件下，抗炎反射主要由内脏交感神经介导。具体由哪条通路承担调节，要结合器官、物种和实验条件判断。 <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21921156/">Rosas-Ballina 等，T 细胞中继研究</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/24421357/">Martelli 等，内脏交感通路研究</a></p>
+<p>临床上，<strong>适用范围取决于疾病和设备</strong>。美国 FDA 在 2025 年批准了植入式 SetPoint System，用于中度至重度活动性类风湿关节炎成人患者，适应证限于对至少一种生物或靶向合成改善病情抗风湿药应答不足、失去应答或不耐受者。克罗恩病方面已有小规模试点和长期随访，疗效仍需更充分的对照研究。日常呼吸练习与轻柔触碰可用于探索舒适感，炎症治疗的效果则需要用具体设备、适应证和临床指标来评估。 <a target="_blank" rel="noopener" href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=P240039">FDA 批准记录</a> · <a target="_blank" rel="noopener" href="https://doi.org/10.1111/nmo.12792">克罗恩病试点研究</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/41992308/">克罗恩病长期随访</a></p>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+      
+        <span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 m-1 text-sm rounded-md transition-colors hover:bg-gray-200">
+          <a href="/tags/%E5%81%A5%E5%BA%B7/">健康</a>
+        </span>
+      
+        <span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 m-1 text-sm rounded-md transition-colors hover:bg-gray-200">
+          <a href="/tags/%E6%83%85%E6%84%9F/">情感</a>
+        </span>
+      
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/03/on-practice-highlights/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          实践论：划线摘抄
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
