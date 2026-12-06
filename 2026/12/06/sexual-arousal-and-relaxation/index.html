@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>性唤醒与放松 | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        性唤醒与放松
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        性唤醒与放松
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-06</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>7 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>2.2k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <h2 id="一、-性唤醒涉及的交感神经通路"><a href="#一、-性唤醒涉及的交感神经通路" class="headerlink" title="一、 性唤醒涉及的交感神经通路"></a>一、 性唤醒涉及的交感神经通路</h2><p>交感神经系统的神经元主要起源于脊髓的 胸腰段（T11 - L2）。在性唤醒中，它主要通过以下两条路径和机制发挥作用：</p>
+<p>腹腔丛与盆丛（Hypogastric Nerve &#x2F; Pelvic Plexus）：</p>
+<p>交感神经纤维通过腹腔丛下行，形成盆神经丛，投射至生殖器官。</p>
+<p>双重调控机制（抑制与促进）：</p>
+<p>静息状态下的抑制： 在没有性刺激时，交感神经释放去甲肾上腺素（NE），使生殖器血管平滑肌收缩，维持疲软状态。唤醒与高潮的促进： 随着性唤醒的加深，交感神经活性在特定阶段爆发，负责全身性的生理动员（如心跳加快、血压升高），并在高潮期触发强烈的节律性肌肉收缩（如男性的精液发射与女性的阴道及子宫收缩）。 [1, 2, 3]</p>
+<h2 id="二、-性唤醒的神经唤醒与生理顺序"><a href="#二、-性唤醒的神经唤醒与生理顺序" class="headerlink" title="二、 性唤醒的神经唤醒与生理顺序"></a>二、 性唤醒的神经唤醒与生理顺序</h2><p>根据经典的 Master &amp; Johnson 性反应周期 并结合神经科学，性唤醒的启动和神经传导遵循以下演进顺序： [1]</p>
+<h3 id="1-触发与中枢启动阶段（Desire-兴奋前奏）"><a href="#1-触发与中枢启动阶段（Desire-兴奋前奏）" class="headerlink" title="1. 触发与中枢启动阶段（Desire &#x2F; 兴奋前奏）"></a>1. 触发与中枢启动阶段（Desire &#x2F; 兴奋前奏）</h3><p>神经机制： 视觉、听觉、幻想（由大脑皮层和边缘系统加工）或外生殖器的直接触觉（通过阴部神经传导至脊髓）。大脑核心： 下丘脑（Hypothalamus） 接收并整合这些信号，作为自主神经的总指挥官，开始释放多巴胺和催产素。 [1, 2, 3]</p>
+<h3 id="2-副交感神经主导阶段（Excitement-兴奋期）"><a href="#2-副交感神经主导阶段（Excitement-兴奋期）" class="headerlink" title="2. 副交感神经主导阶段（Excitement &#x2F; 兴奋期）"></a>2. 副交感神经主导阶段（Excitement &#x2F; 兴奋期）</h3><p>神经机制： 脊髓骶段（S2 - S4）的副交感神经首先被强烈激活。主要表现： 副交感神经释放一氧化氮（NO）和乙酰胆碱，导致生殖器血管舒张、充血，引起男性阴茎勃起或女性阴蒂勃起及阴道润滑。此时的交感神经： 暂时减弱对局部生殖器血管的紧张性收缩（解除抑制），允许血液流入。 [1]</p>
+<h3 id="3-交感-副交感协同阶段（Plateau-平台期）"><a href="#3-交感-副交感协同阶段（Plateau-平台期）" class="headerlink" title="3. 交感-副交感协同阶段（Plateau &#x2F; 平台期）"></a>3. 交感-副交感协同阶段（Plateau &#x2F; 平台期）</h3><p>神经机制： 随着性刺激的持续，交感神经系统开始全面介入并加速张扬。 [1]主要表现：</p>
+<p>全身性交感神经兴奋： 心率明显加快、血压升高、呼吸急促、皮肤血管扩张（出现性红晕）、肌肉紧张度增加。生殖器局部： 充血达到顶峰，生殖器高度敏感。 [1, 2, 3]</p>
+<h3 id="4-交感神经爆发阶段（Orgasm-性高潮期）"><a href="#4-交感神经爆发阶段（Orgasm-性高潮期）" class="headerlink" title="4. 交感神经爆发阶段（Orgasm &#x2F; 性高潮期）"></a>4. 交感神经爆发阶段（Orgasm &#x2F; 性高潮期）</h3><p>神经机制： 这是交感神经活性达到顶峰（爆发）的阶段，由脊髓胸腰段（T11 - L2）的交感神经中枢主导控制。主要表现：</p>
+<p>男性： 交感神经引发输精管、精囊腺和前列腺的平滑肌收缩，将精液移入尿道（发射阶段）；随后伴随体神经（阴部神经）引起的盆底肌节律性抽动，将精液排出（射精阶段）。女性： 交感神经引发阴道外1&#x2F;3肌肉、子宫及盆底肌肉发生每隔0.8秒一次的节律性无意识收缩。全身心率和血压达到最高峰。 [1, 2, 3]</p>
+<h3 id="5-交感神经消退与重置阶段（Resolution-消退期与不应期）"><a href="#5-交感神经消退与重置阶段（Resolution-消退期与不应期）" class="headerlink" title="5. 交感神经消退与重置阶段（Resolution &#x2F; 消退期与不应期）"></a>5. 交感神经消退与重置阶段（Resolution &#x2F; 消退期与不应期）</h3><p>神经机制： 高潮结束后，交感神经的高峰活性逐渐减退，但其对生殖器局部释放去甲肾上腺素的血管收缩功能重新恢复。主要表现： 局部血管强烈收缩，血液流出，生殖器恢复至疲软、静息状态；身体各项生理指标（心率、血压）逐步回落至常态。同时，大脑进入性不应期（尤其是男性），暂时无法再次被唤醒。 [1, 2]</p>
+<p>当身体处于紧张、焦虑或压力状态时，体内主导的是交感神经系统（释放去甲肾上腺素和皮质醇，让血管收缩、肌肉紧绷）。在这种状态下，生殖器的血管会关闭，直接进入性触碰往往会引起反感或不适。</p>
+<p>要将身体从“紧张、未唤醒”引导到“放松、唤醒”状态，核心逻辑是：先通过触觉和呼吸激活副交感神经（刹车&#x2F;放松），让身体感到安全，然后再逐步唤醒性驱动（油门）。</p>
+<p>以下是具体的引导方法以及需要触摸、放松的关键部位：</p>
+<h2 id="一、-核心引导方法与原则"><a href="#一、-核心引导方法与原则" class="headerlink" title="一、 核心引导方法与原则"></a>一、 核心引导方法与原则</h2><p>同步呼吸（调动副交感神经）：</p>
+<p>紧张时呼吸往往浅而快。引导对方进行腹式呼吸（吸气时腹部鼓起，呼气时腹部塌陷）。可以两人胸口贴胸口，有意识地放慢速度，让对方跟随你的呼吸节奏。长呼气是激活副交感神经、降低心率最快的方法。“非性化”的安全触碰（Sensate Focus &#x2F; 感官聚焦）：</p>
+<p>绝对不要直接触碰敏感部位（如乳房、生殖器）。 此时任何带有强烈性目的的触碰都会加剧交感神经的紧张感。应当先从最不敏感、最安全的皮肤表面开始。由远及近，由轻到重：</p>
+<p>从身体末梢（四肢）逐渐向躯干核心靠近。手法上，先用羽毛般的轻抚脱敏，再用带有安抚性质的缓慢深压（类似按摩）来释放肌肉深处的紧张。</p>
+<h2 id="二、-触摸与放松的关键部位"><a href="#二、-触摸与放松的关键部位" class="headerlink" title="二、 触摸与放松的关键部位"></a>二、 触摸与放松的关键部位</h2><p>人体有几个特定的区域积聚了大量的压力和紧张，同时又密布着丰富的神经末梢。通过正确地触摸这些地方，可以高效地关闭“战斗或逃跑”模式。</p>
+<h3 id="1-头部、面部与下颌（释放控制感）"><a href="#1-头部、面部与下颌（释放控制感）" class="headerlink" title="1. 头部、面部与下颌（释放控制感）"></a>1. 头部、面部与下颌（释放控制感）</h3><p>为什么： 紧张时，人们会无意识地咬紧牙关（咬肌紧绷），大脑皮层处于高度警觉状态。如何触摸：</p>
+<p>用指腹轻柔地按摩太阳穴和额头。用大拇指顺着下颌骨的线条向耳根方向轻推，帮助缓解咬肌的紧绷。轻轻梳理对方的头皮，头皮密布神经末梢，能迅速带来酥麻的放松感。</p>
+<h3 id="2-颈部与肩膀（卸下身体防御）"><a href="#2-颈部与肩膀（卸下身体防御）" class="headerlink" title="2. 颈部与肩膀（卸下身体防御）"></a>2. 颈部与肩膀（卸下身体防御）</h3><blockquote>
+<p><strong>校注</strong>　日常放松请避开颈动脉窦附近的按压。颈动脉窦按摩是需要筛查和监测心率及血压的临床检查。触碰以双方明确同意和当下舒适为前提。 <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/39397761/">颈动脉窦按摩临床方法</a></p>
+</blockquote>
+<p>为什么： 肩颈是人类压力和焦虑的“蓄水池”（斜方肌紧绷）。这里紧绷会限制向大脑和身体其他部位的血液流动。如何触摸：</p>
+<p>让对方趴下或靠在你怀里，用温暖的手掌揉捏脖子两侧（胸锁乳突肌）和双肩。特别注意迷走神经通路：轻轻抚摸脖子侧面（颈动脉窦附近，动作要轻），迷走神经受到轻微刺激会立刻释放信号降低心率，让人感到安心。</p>
+<h3 id="3-脊髓两侧与后背（调节自主神经）"><a href="#3-脊髓两侧与后背（调节自主神经）" class="headerlink" title="3. 脊髓两侧与后背（调节自主神经）"></a>3. 脊髓两侧与后背（调节自主神经）</h3><p>为什么： 支配内脏和生殖器的交感神经链紧贴着脊柱两侧（胸腰段）。按摩后背能直接安抚这些高度兴奋的神经纤维。如何触摸：</p>
+<p>使用按摩油，用手掌顺着脊柱两侧的肌肉（而非骨头），从颈椎一路向下平滑地推压到尾骨。在骶骨（尾骨上方、臀部中间那块扁平的骨头）周围做顺时针的打圈按摩。这里是骶段副交感神经（负责生殖器充血）的所在地，温热和按压这个区域能直接促进盆腔的血液循环。</p>
+<h3 id="4-手心、足底与内侧（建立安全感与敏感度连接）"><a href="#4-手心、足底与内侧（建立安全感与敏感度连接）" class="headerlink" title="4. 手心、足底与内侧（建立安全感与敏感度连接）"></a>4. 手心、足底与内侧（建立安全感与敏感度连接）</h3><p>为什么： 四肢末梢在交感神经兴奋时会变冷（血管收缩）。让四肢暖和起来，是身体转向放松的重要信号。如何触摸：</p>
+<p>手掌与手臂： 握住对方的手，用大拇指按压掌心。顺着手臂内侧（皮肤较薄、较敏感的区域）向上轻抚。大腿内侧： 当上半身已经完全放松后，可以尝试触碰大腿内侧。不要立刻向上触碰私处，而是在膝盖上方、大腿内侧三分之一处进行轻柔的抚摸，这会通过阴部神经的周边分支向脊髓传递温和的唤醒信号。</p>
+<blockquote>
+<p><strong>校注</strong>　性反应的顺序和高潮时收缩的节律因人而异。<em>Hypogastric nerve</em> 指腹下神经。皮质醇由肾上腺皮质分泌。慢呼吸研究观察的是情绪和呼吸频率等指标。特定触碰能直接刺激迷走神经或骶段副交感通路的说法还需验证。 <a target="_blank" rel="noopener" href="https://doi.org/10.1093/sxmrev/qeaf030">国际性医学会诊共识</a> · <a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/books/NBK278995/">内分泌生理</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/36630953/">呼吸练习研究</a></p>
+</blockquote>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+      
+        <span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 m-1 text-sm rounded-md transition-colors hover:bg-gray-200">
+          <a href="/tags/%E5%81%A5%E5%BA%B7/">健康</a>
+        </span>
+      
+        <span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 m-1 text-sm rounded-md transition-colors hover:bg-gray-200">
+          <a href="/tags/%E6%83%85%E6%84%9F/">情感</a>
+        </span>
+      
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/06/vagus-nerve-and-inflammation/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          迷走神经与炎症
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
