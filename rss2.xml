@@ -4,9 +4,20 @@
     <title>我的博客</title>
     <link>https://niuyihao.github.io/</link>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 07 Dec 2026 03:12:09 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 07:16:10 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <atom:link href="https://niuyihao.github.io/rss2.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>如何在科研中使用AI</title>
+      <link>https://niuyihao.github.io/2026/12/07/using-ai-in-research/</link>
+      <description>
+        <![CDATA[<h2 id="1-先问自己，解决的问题是什么"><a href="#1-先问自己，解决的问题是什么" class="headerlink" title="1. 先问自己，解决的问题是什么"></a>1. 先问自己，解决的问题是什么</h2><p>bro有时会认为，我要用这个工具]]>
+      </description>
+      <pubDate>Mon, 07 Dec 2026 07:16:10 GMT</pubDate>
+      <content:encoded>
+        <![CDATA[<h2 id="1-先问自己，解决的问题是什么"><a href="#1-先问自己，解决的问题是什么" class="headerlink" title="1. 先问自己，解决的问题是什么"></a>1. 先问自己，解决的问题是什么</h2><p>bro有时会认为，我要用这个工具做事情，然后发paper。</p><h2 id="2-在更大的Context中找到值得回答的问题"><a href="#2-在更大的Context中找到值得回答的问题" class="headerlink" title="2. 在更大的Context中找到值得回答的问题"></a>2. 在更大的Context中找到值得回答的问题</h2><p>重要的不是解了什么，而是改变了什么，带来了什么。</p><h2 id="3-保持对项目的掌控力"><a href="#3-保持对项目的掌控力" class="headerlink" title="3. 保持对项目的掌控力"></a>3. 保持对项目的掌控力</h2><p>请保持自己的判断和理解。很多事情明明自己能做，交给ai结果不完全满意，有几次就这样，改提示词等等。</p>]]>
+      </content:encoded>
+    </item>
     <item>
       <title>DynaChron数据集结构</title>
       <link>https://niuyihao.github.io/2026/12/07/dynachron-dataset-structure/</link>
@@ -284,21 +295,6 @@
       <pubDate>Sun, 22 Nov 2026 17:28:04 GMT</pubDate>
       <content:encoded>
         <![CDATA[<p>图 2 围绕 <strong>REC2 与 HNH 怎样配合运动、谁先动、相隔多久，以及经过哪些构象状态</strong> 展开。</p><p><strong>本篇为规划第一版。全部结构、轨迹、阈值、样本与统计数值均为示意占位，具体结论随实验及验证结果确定。</strong></p><h2 id="完整图-2"><a href="#完整图-2" class="headerlink" title="完整图 2"></a>完整图 2</h2><p><a href="/figure-planning/figure2-v1/figure2-full-preview.html">打开完整大图，可切换 180 mm 宽度</a></p><iframe src="/figure-planning/figure2-v1/figure2-full-preview.html" title="Cas9图2完整规划示意" style="width:100%;height:1100px;border:1px solid #dbe1e8;border-radius:8px" loading="lazy"></iframe><h2 id="各子图"><a href="#各子图" class="headerlink" title="各子图"></a>各子图</h2><table><thead><tr><th>面板</th><th>内容</th><th>预览</th></tr></thead><tbody><tr><td>a</td><td>观察对象与候选运动指标</td><td><a href="/figure-planning/figure2-v1/figure2a-preview.html">查看 a</a></td></tr><tr><td>b</td><td>同一分子的连续三维构象</td><td><a href="/figure-planning/figure2-v1/figure2b-preview.html">查看 b</a></td></tr><tr><td>c</td><td>REC2、HNH 的运动起点与时间差</td><td><a href="/figure-planning/figure2-v1/figure2c-preview.html">查看 c</a></td></tr><tr><td>d</td><td>时间差的跨分子重复性</td><td><a href="/figure-planning/figure2-v1/figure2d-preview.html">查看 d</a></td></tr><tr><td>e</td><td>状态序列、驻留与转换路径</td><td><a href="/figure-planning/figure2-v1/figure2e-preview.html">查看 e</a></td></tr></tbody></table><h2 id="测量定义"><a href="#测量定义" class="headerlink" title="测量定义"></a>测量定义</h2><p>位移描述结构域中心相对起始构象的变化，转角补充朝向变化。对齐基准、结构域边界及测量端点依据选定构建体与结构模型核定。</p><p>时间差采用 <strong>Δt &#x3D; t_HNH − t_REC2</strong>：正值对应 REC2 先动，负值对应 HNH 先动；估计区间跨过零时，先后关系待分辨。运动起点的阈值与持续条件通过模拟校准。</p><p>S1、S2、S3 为构象状态占位，状态划分结合结构特征及重建不确定性。切割相关构象的归属结合结构参照与功能证据核定。</p><h2 id="与模板匹配相比，新增的信息是什么？"><a href="#与模板匹配相比，新增的信息是什么？" class="headerlink" title="与模板匹配相比，新增的信息是什么？"></a>与模板匹配相比，新增的信息是什么？</h2><p>模板匹配也能给各帧分配状态，进而生成驻留时间与转换路径。图 2e 用于总结生物学现象；方法的核心价值需要由连续运动恢复及比较验证支撑。</p><ul><li><strong>状态之间怎样变化？</strong> 检验结构域连续移动、转动的恢复能力，以及偏离已有模板的构象能否可靠解析。</li><li><strong>两域怎样配合？</strong> 检验同一分子中 REC2 与 HNH 的联合测量及时间差判定能力。</li><li><strong>这些信息有多准确？</strong> 在同一批影像上，与模板匹配比较结构误差、时间差误差和中间态检出能力。</li></ul><p><strong>公平比较的核心：同样的影像，模板匹配能恢复到哪一步，我们的方法又增加了哪些经过验证的信息。</strong> 模板匹配能够准确回答的问题，应作为强基线。具体新增价值由比较结果确定。</p><h2 id="相关图版"><a href="#相关图版" class="headerlink" title="相关图版"></a>相关图版</h2><p><a href="/2026/11/23/figure1-planning-v1/">图 1：连续液相成像与三维动态轨迹</a></p>]]>
-      </content:encoded>
-    </item>
-    <item>
-      <title>图1规划：从连续液相成像到三维动态轨迹</title>
-      <link>https://niuyihao.github.io/2026/11/23/figure1-planning-v1/</link>
-      <description>
-        <![CDATA[<p>图 1 沿着 <strong>采集 → 重建 → 动态轨迹 → 精度验证</strong> 展开，c 面板作为视觉中心。</p>
-<p><strong>本篇为图版规划第一版。全部结构、影像、曲线与误差线均为示意素材；正式图将填入实验数据及模拟验证结果。</strong></]]>
-      </description>
-      <category domain="https://niuyihao.github.io/tags/%E8%AE%BA%E6%96%87%E5%86%99%E4%BD%9C/">论文写作</category>
-      <category domain="https://niuyihao.github.io/tags/%E7%A7%91%E7%A0%94/">科研</category>
-      <category domain="https://niuyihao.github.io/tags/%E5%9B%BE%E7%89%88%E8%A7%84%E5%88%92/">图版规划</category>
-      <pubDate>Sun, 22 Nov 2026 17:02:09 GMT</pubDate>
-      <content:encoded>
-        <![CDATA[<p>图 1 沿着 <strong>采集 → 重建 → 动态轨迹 → 精度验证</strong> 展开，c 面板作为视觉中心。</p><p><strong>本篇为图版规划第一版。全部结构、影像、曲线与误差线均为示意素材；正式图将填入实验数据及模拟验证结果。</strong></p><h2 id="完整图-1"><a href="#完整图-1" class="headerlink" title="完整图 1"></a>完整图 1</h2><p><a href="/figure-planning/figure1-v1/figure1-full-preview.html">打开完整大图，可切换 180 mm 排版宽度</a></p><iframe src="/figure-planning/figure1-v1/figure1-full-preview.html" title="图1完整规划示意" style="width:100%;height:1100px;border:1px solid #dbe1e8;border-radius:8px" loading="lazy"></iframe><h2 id="各子图"><a href="#各子图" class="headerlink" title="各子图"></a>各子图</h2><table><thead><tr><th>面板</th><th>内容</th><th>预览</th></tr></thead><tbody><tr><td>a</td><td>液相环境、连续成像与时间戳</td><td><a href="/figure-planning/figure1-v1/figure1a-preview.html">查看 a</a></td></tr><tr><td>b</td><td>分子追踪、颗粒提取、三维重建与结构对齐</td><td><a href="/figure-planning/figure1-v1/figure1b-preview.html">查看 b</a></td></tr><tr><td>c</td><td>同一分子的三维构象与运动曲线沿时间轴对应</td><td><a href="/figure-planning/figure1-v1/figure1c-preview.html">查看 c</a></td></tr><tr><td>d</td><td>模拟真值与重建结果的结构及运动对照</td><td><a href="/figure-planning/figure1-v1/figure1d-preview.html">查看 d</a></td></tr><tr><td>e</td><td>运动间隔的测量误差与短暂中间态的检出能力</td><td><a href="/figure-planning/figure1-v1/figure1e-preview.html">查看 e</a></td></tr></tbody></table><p><a href="/figure-planning/figure1-v1/figure1-cde-compact.html">查看 c–e 精简组图</a></p><h2 id="读图要点"><a href="#读图要点" class="headerlink" title="读图要点"></a>读图要点</h2><p><strong>c 展示实验轨迹的组织方式。</strong> 代表性构象位于上方，完整运动曲线位于下方，竖线建立时间对应。</p><p><strong>d、e 规划模拟验证。</strong> “模拟真值”指生成模拟影像时设定的结构和运动；“重建结果”指从这些影像估计的结构和运动。通过两者比较，评估结构精度与时间分辨能力。</p><p><strong>正式组图采用精简表达。</strong> 图内保留面板编号、短标签、坐标轴、单位、图例与关键数值；定义、条件和统计细节放入图注。</p>]]>
       </content:encoded>
     </item>
   </channel>
