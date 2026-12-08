@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>你在服务哪些人？你的观众是谁？ | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        你在服务哪些人？你的观众是谁？
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        你在服务哪些人？你的观众是谁？
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-09</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>5 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>1.6k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <h2 id="Intro"><a href="#Intro" class="headerlink" title="Intro"></a>Intro</h2><p>今日感觉人生如戏，做事情要满足人们的需求，我希望足够了解，我在服务哪些人，他们的需求是什么。</p>
+<h2 id="Method"><a href="#Method" class="headerlink" title="Method"></a>Method</h2><h3 id="我需要什么？"><a href="#我需要什么？" class="headerlink" title="我需要什么？"></a>我需要什么？</h3><p>这里借助《非暴力沟通》的观点：</p>
+<ol>
+<li><p>自由选择（Autonomy）：选择梦想／目标／方向，自由制定计划来实现这些梦想、目标和方向</p>
+</li>
+<li><p>庆祝（Celebration）：庆祝生命的创造力以及梦想的实现。纪念人生的失落：亲人的去世或梦想的破灭等（表达悲伤）</p>
+</li>
+<li><p>言行一致（Integrity）：真诚Authenticity 创造Creativity 意义Meaning 自我肯定Self-worth</p>
+</li>
+<li><p>滋养身体（Physical Nurturance）：空气Air 食物Food 运动 Movement， exercise。免于病毒、细菌、昆虫及肉食性动物的伤害。休息Rest 住所Shelter 触摸Touch 水Water</p>
+</li>
+<li><p>玩耍（Play）：乐趣Fun 欢笑Laughter</p>
+</li>
+<li><p>情意相通（Spiritual Communion）：美Beauty 和谐Harmony 激励Inspiration 秩序Order 平静Peace</p>
+</li>
+<li><p>相互依存（Interdependence）：接纳Acceptance 欣赏Apprecation 亲密关系Closeness 社区Community 体贴Consideration 成长Contribute to the enrichment of life：安全感Emotional Safety 倾听Empathy 诚实（诚实使我们能够认识和超越自己的局限性）Honesty（the empowering honesty that enables us to learn from our limitations）爱Love 信心Reassurance 尊重Respect 支持Support 信任Trust 理解Understanding</p>
+</li>
+</ol>
+<p>好多。但以我的想法，我希望真诚，去说出来自己的想法，让藏在心里的话传达出去。希望去多做一些实践，去列出计划和完成计划。去让自己身体健康，保持健康的体重和体检指标。去让自己与人建立联系，去结识志同道合的伙伴。去和伴侣发展亲密关系，迎着对方的想法学习，并将自己的需求勇敢表达出来。去变得强大而慈悲，有着深刻的钻研和实践。建立自己的美学，并将真善美的理念传播下去。</p>
+<h3 id="我在服务哪些人？"><a href="#我在服务哪些人？" class="headerlink" title="我在服务哪些人？"></a>我在服务哪些人？</h3><p>我的家人，我的爱人，我的老师，我的师兄弟姐妹。这都是看得见的。</p>
+<p>我的答辩评审专家，我的审稿人，我的编辑。</p>
+<p>我的HR，我报名岗位的前辈。我岗位对接的对象：我的上司，我的客户。</p>
+<p>我的兴趣爱好的受众：我自己。</p>
+<h3 id="他们的需求是什么？"><a href="#他们的需求是什么？" class="headerlink" title="他们的需求是什么？"></a>他们的需求是什么？</h3><p>我能够完成学业，找到工作。完成论文。我能够和他人友好沟通，用非暴力沟通的方式。</p>
+<p>我能够解决科学问题，找到gap并在更大的context回答问题。</p>
+<p>我能够？</p>
+<h4 id="1-你的HR：需要“安全感、效率与确定性”"><a href="#1-你的HR：需要“安全感、效率与确定性”" class="headerlink" title="1. 你的HR：需要“安全感、效率与确定性”"></a>1. 你的HR：需要“安全感、效率与确定性”</h4><p>HR每天面对海量简历，背负着招聘指标和用人部门的催促。</p>
+<ul>
+<li><strong>可预测性（安全感）：</strong> 他们最怕招来一个“不稳定”或“货不对板”的人。他们需要确认你情绪稳定、动机清晰，不会入职三个月就因为不适应而离职，让他们重新走一遍招聘流程。</li>
+<li><strong>匹配度与省心（效率）：</strong> 他们需要快速在你的经历中看到与岗位JD（职位描述）高度契合的关键词。你表达得越清晰、结构化，他们向业务部门推荐你的成本就越低。</li>
+<li><strong>契合文化（和谐）：</strong> 他们需要评估你是否容易沟通、懂得尊重人，不会成为团队里的“刺头”或沟通黑洞。</li>
+</ul>
+<h4 id="2-你报名岗位的前辈（未来同事-面试官）：需要“可靠、好相处与减轻负担”"><a href="#2-你报名岗位的前辈（未来同事-面试官）：需要“可靠、好相处与减轻负担”" class="headerlink" title="2. 你报名岗位的前辈（未来同事&#x2F;面试官）：需要“可靠、好相处与减轻负担”"></a>2. 你报名岗位的前辈（未来同事&#x2F;面试官）：需要“可靠、好相处与减轻负担”</h4><p>前辈往往是具体干活的人，也可能是你未来的直接带教人。</p>
+<ul>
+<li><strong>分担压力（相互依存）：</strong> 团队招人通常是因为活干不完了。他们最直接的需求是：<strong>“你来了之后，是帮我分担工作，还是需要我花大量时间给你擦屁股？”</strong> 他们渴望你具备扎实的基础能力、学习能力和自驱力，能快速上手。</li>
+<li><strong>同频与好沟通（理解与尊重）：</strong> 每天要一起共事8小时以上，他们希望你是一个真诚、谦虚、一点就透的人。遇到卡点能及时反馈，而不是闷头瞎做或者推卸责任。</li>
+<li><strong>看见与欣赏（自我价值）：</strong> 在向他们请教或面试交流时，如果你能展现出对他们目前业务的理解和尊重，会极大地满足他们作为前辈的成就感。</li>
+</ul>
+<h4 id="3-你的上司：需要“结果、掌控感与向上成长”"><a href="#3-你的上司：需要“结果、掌控感与向上成长”" class="headerlink" title="3. 你的上司：需要“结果、掌控感与向上成长”"></a>3. 你的上司：需要“结果、掌控感与向上成长”</h4><p>上司对整个团队的业务结果负责，他的压力来自更上层的老板和市场竞争。</p>
+<ul>
+<li><strong>确定性的交付（信任与安全感）：</strong> 上司最核心的需求是“凡事有交代，件件有着落，事事有回音”。他把任务交给你，需要你像一个“黑盒”一样，输入需求，按时输出高质量的结果，让他不用时刻盯着你（减少他的管理成本）。</li>
+<li><strong>解决问题的能力（创造与贡献）：</strong> 遇到困难时，上司希望你带着“解决方案（哪怕是A&#x2F;B选项）”来找他，而不是只带着“问题”来找他。这能帮他突破业务瓶颈，实现团队的共同成长。</li>
+<li><strong>主动对齐（秩序与清晰）：</strong> 他需要你理解他做决策背后的大局（Bigger Context，就像你做科研找Gap一样），确保你的执行方向没有偏离他的战略目标。</li>
+</ul>
+<h4 id="4-你的客户（内部合作方或外部甲方）：需要“被理解、省心与超预期价值”"><a href="#4-你的客户（内部合作方或外部甲方）：需要“被理解、省心与超预期价值”" class="headerlink" title="4. 你的客户（内部合作方或外部甲方）：需要“被理解、省心与超预期价值”"></a>4. 你的客户（内部合作方或外部甲方）：需要“被理解、省心与超预期价值”</h4><p>无论是外部客户，还是公司内部需要你配合的其他部门，他们本质上都是你的“服务对象”。</p>
+<ul>
+<li><strong>被倾听与被理解（共情）：</strong> 客户提需求时，往往不知道自己真正要什么，或者表达得很模糊。他们首先需要你耐心倾听，听懂他们字面背后的真实痛点（比如他们说“要一个更炫酷的图表”，其实是为了“向他们的老板汇报时更有面子”）。</li>
+<li><strong>专业带来的安全感（信任）：</strong> 他们花钱或花时间找你合作，是因为你是这方面的专家。他们需要你给出专业判断，告诉他们“什么可行、什么有风险”，让他们觉得把事情交给你很放心。</li>
+<li><strong>获得感（意义与庆祝）：</strong> 最终，你的交付物要能实实在在地帮他们解决问题、创造收益，或者让他们在自己的圈子里获得认可。</li>
+</ul>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/08/quality-check-pipeline/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          质检pipeline
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
