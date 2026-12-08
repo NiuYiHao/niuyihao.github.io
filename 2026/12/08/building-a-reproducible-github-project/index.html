@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>如何搭建一个小NC用的github项目？从零开发的管线是？ | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        如何搭建一个小NC用的github项目？从零开发的管线是？
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        如何搭建一个小NC用的github项目？从零开发的管线是？
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-08</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>25 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>5.9k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <p>要为 <em>Nature Communications</em> (Nat. Commun.) 搭建一个符合审稿人及期刊严苛可复现性（Reproducibility）要求的 GitHub 仓库，我建议<strong>优先采用标准化的科研工程目录模板（如 Cookiecutter Data Science 的精简版），并在开发初期就将“代码逻辑”与“论文图表生成”解耦</strong>。</p>
+<ul>
+<li><strong>选 Scientific Python Cookie</strong>：如果你的目标是把研究方法封装成<strong>长期维护的 Python 包</strong>（例如准备投稿 <em>JOSS</em> 等开源软件期刊，或供其他课题组安装调用）。</li>
+<li><strong>选 Cookiecutter Data Science</strong>：如果你的核心产出是<strong>一篇具体论文的图表、实验结果和训练流水线</strong>，没有复杂的编译扩展或发包需求，用它会更轻快、贴合日常分析习惯。</li>
+</ul>
+<h2 id="一、-标准-GitHub-仓库目录结构"><a href="#一、-标准-GitHub-仓库目录结构" class="headerlink" title="一、 标准 GitHub 仓库目录结构"></a>一、 标准 GitHub 仓库目录结构</h2><p>一个让审稿人一目了然、能直接跑通（Plug-and-Play）的仓库应具备以下结构：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">Project-Name/</span><br><span class="line">├── README.md                 # 核心文档：环境安装、数据下载、一键复现指南</span><br><span class="line">├── LICENSE                   # 开源协议（推荐 MIT 或 Apache 2.0，期刊强制要求）</span><br><span class="line">├── environment.yml           # Conda 环境配置文件（锁定核心包版本号）</span><br><span class="line">├── requirements.txt          # pip 依赖列表（备选）</span><br><span class="line">├── data/                     # 数据目录（大文件不传 GitHub，仅放示例数据或下载脚本）</span><br><span class="line">│   ├── raw/                  # 原始数据（如 demo_input.csv）</span><br><span class="line">│   └── processed/            # 预处理后的中间数据</span><br><span class="line">├── src/                      # 核心算法/模型源代码（模块化函数或类）</span><br><span class="line">│   ├── __init__.py</span><br><span class="line">│   ├── preprocessing.py      # 数据清洗与特征工程</span><br><span class="line">│   ├── model.py              # 核心算法/统计模型</span><br><span class="line">│   └── utils.py              # 通用工具函数</span><br><span class="line">├── scripts/                  # 批处理/实验运行脚本（按执行顺序编号）</span><br><span class="line">│   ├── 01_prepare_data.py</span><br><span class="line">│   ├── 02_train_or_analyze.py</span><br><span class="line">│   └── 03_evaluate.py</span><br><span class="line">├── notebooks/                # 探索性分析与论文图表绘制（按 Figure 编号）</span><br><span class="line">│   ├── Fig1_overview.ipynb</span><br><span class="line">│   ├── Fig2_main_results.ipynb</span><br><span class="line">│   └── FigS1_supplementary.ipynb</span><br><span class="line">└── results/                  # 输出目录（存放生成的图表、指标表格）</span><br><span class="line">    └── figures/              # 高清矢量图（PDF/SVG/EPS）</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="二、-从零开发的完整管线（5-个阶段）"><a href="#二、-从零开发的完整管线（5-个阶段）" class="headerlink" title="二、 从零开发的完整管线（5 个阶段）"></a>二、 从零开发的完整管线（5 个阶段）</h2><h3 id="阶段-1：环境初始化与版本控制（Day-1）"><a href="#阶段-1：环境初始化与版本控制（Day-1）" class="headerlink" title="阶段 1：环境初始化与版本控制（Day 1）"></a>阶段 1：环境初始化与版本控制（Day 1）</h3><ol>
+<li><strong>创建独立环境</strong>：使用 <code>conda create -n natcomm_proj python=3.10</code> 创建隔离环境，避免本地全局环境的包污染。</li>
+<li><strong>配置 <code>.gitignore</code></strong>：在写第一行代码前配置 <code>.gitignore</code>，屏蔽大体积原始数据（<code>.fastq</code>, <code>.bam</code>, <code>.h5</code>, <code>.nc</code> 等）、模型权重文件、系统缓存（<code>.DS_Store</code>, <code>__pycache__</code>）。</li>
+<li><strong>固定随机种子</strong>：在 <code>src/utils.py</code> 中写好全局随机种子固定函数（涵盖 <code>random</code>, <code>numpy</code>, <code>torch</code> 等），确保所有结果 100% 可复现。</li>
+</ol>
+<h3 id="阶段-2：探索性开发与模块化（研发期）"><a href="#阶段-2：探索性开发与模块化（研发期）" class="headerlink" title="阶段 2：探索性开发与模块化（研发期）"></a>阶段 2：探索性开发与模块化（研发期）</h3><ol>
+<li><strong>Jupyter 快速试错</strong>：在 <code>notebooks/</code> 中进行初期的数据探索和原型验证。</li>
+<li><strong>代码抽离重构</strong>：一旦某个功能（如数据标准化、核心计算）跑通，<strong>立刻将其封装成函数移入 <code>src/</code> 目录</strong>。严禁把几千行代码全堆在 Notebook 里，审稿人极难审查。</li>
+<li><strong>参数配置化</strong>：将超参数、文件路径抽离出来（可用 <code>argparse</code> 或 <code>config.yaml</code>），避免在代码里写死绝对路径（如 <code>/Users/yourname/...</code>）。</li>
+</ol>
+<h3 id="阶段-3：构建端到端复现管线（投稿前）"><a href="#阶段-3：构建端到端复现管线（投稿前）" class="headerlink" title="阶段 3：构建端到端复现管线（投稿前）"></a>阶段 3：构建端到端复现管线（投稿前）</h3><ol>
+<li><strong>编写顺序执行脚本</strong>：在 <code>scripts/</code> 下编写按数字编号的脚本（<code>01_...</code>, <code>02_...</code>），或提供一个总入口脚本 <code>run_all.sh</code>。</li>
+<li><strong>准备最小测试集（Demo Data）</strong>：<em>Nat. Commun.</em> 审稿人通常不会下载几十 GB 的全量数据来测试你的代码。在 <code>data/raw/</code> 中放入一个几 MB 的 <code>demo_data</code>，确保审稿人在普通笔记本电脑上 <strong>10 分钟内</strong>能跑通全流程并看到输出。</li>
+<li><strong>图表代码一一对应</strong>：在 <code>notebooks/</code> 中，为论文里的每一张主图（Fig. 1, Fig. 2…）和核心附图（Supplementary Fig.）建立对应的脚本或 Notebook，直接读取 <code>results/</code> 中的计算结果出图，并保存为高分辨率（≥ 300 DPI）或矢量格式。</li>
+</ol>
+<h3 id="阶段-4：文档编写与开源合规（提交代码审查前）"><a href="#阶段-4：文档编写与开源合规（提交代码审查前）" class="headerlink" title="阶段 4：文档编写与开源合规（提交代码审查前）"></a>阶段 4：文档编写与开源合规（提交代码审查前）</h3><p>在 <code>README.md</code> 中必须包含 <em>Nature</em> 系列期刊的 <strong>Software Checklist</strong> 核心要素：</p>
+<ul>
+<li><strong>System Requirements</strong>：测试过的操作系统（如 Ubuntu 20.04, macOS）、Python&#x2F;R 版本、是否需要 GPU。</li>
+<li><strong>Installation Guide</strong>：安装命令及预计耗时（例如：<code>Typical install time on a &quot;normal&quot; desktop computer: ~5 minutes</code>）。</li>
+<li><strong>Demo</strong>：如何用示例数据运行代码、预期输出是什么、预计运行时间。</li>
+<li><strong>Instructions for Use</strong>：如何在完整数据集上复现论文中的所有结果。</li>
+<li><strong>LICENSE</strong>：添加开源协议文件（在 GitHub 新建文件命名为 <code>LICENSE</code>，选择 MIT License 即可自动生成）。</li>
+</ul>
+<h3 id="阶段-5：发布与-DOI-归档（论文原则性接收-Principle-Acceptance-后）"><a href="#阶段-5：发布与-DOI-归档（论文原则性接收-Principle-Acceptance-后）" class="headerlink" title="阶段 5：发布与 DOI 归档（论文原则性接收 Principle Acceptance 后）"></a>阶段 5：发布与 DOI 归档（论文原则性接收 Principle Acceptance 后）</h3><p><em>Nature Communications</em> 不接受仅指向动态 GitHub 仓库的链接作为最终存档（因为作者事后可能删除或修改代码）：</p>
+<ol>
+<li>在 GitHub 上创建一个正式的 <strong>Release</strong>（例如 <code>v1.0.0</code>）。</li>
+<li>将你的 GitHub 账号与 <strong>Zenodo</strong>（zenodo.org）绑定，开启该仓库的自动归档开关。</li>
+<li>发布 Release 后，Zenodo 会自动抓取该版本代码并生成一个永久的 <strong>DOI 编号</strong>。</li>
+<li>将该 GitHub 链接和 Zenodo DOI 一起填入论文末尾的 <strong>Code Availability</strong> 章节。</li>
+</ol>
+<h2 id="三、-避坑指南（审稿常见扣分点）"><a href="#三、-避坑指南（审稿常见扣分点）" class="headerlink" title="三、 避坑指南（审稿常见扣分点）"></a>三、 避坑指南（审稿常见扣分点）</h2><ul>
+<li><strong>绝对路径报错</strong>：确保代码中全部使用相对路径（如 <code>./data/raw/sample.csv</code>）。</li>
+<li><strong>依赖缺失</strong>：在导出环境前，新建一个纯净的虚拟环境，按自己 <code>README.md</code> 里的步骤从头走一遍，确认没有遗漏任何隐式依赖包。</li>
+<li><strong>数据隐私与大文件</strong>：如果原始数据受伦理限制不能公开，必须在 <code>README.md</code> 中说明如何申请访问，并提供模拟生成的合成数据（Synthetic Data）供代码测试。</li>
+</ul>
+<p>如果你愿意补充以下信息，我可以为你直接生成<strong>定制化的仓库目录模板</strong>和 <strong><code>README.md</code> 草稿</strong>：</p>
+<ul>
+<li>你的<strong>主要编程语言</strong>（Python &#x2F; R &#x2F; MATLAB）</li>
+<li><strong>研究领域与数据类型</strong>（如生信单细胞、深度学习图像、分子动力学、社科统计等）</li>
+<li>是否涉及<strong>超大型数据集或 GPU 训练</strong></li>
+</ul>
+<h2 id="Stage1（环境初始化、目录改造与核心代码基础设施）"><a href="#Stage1（环境初始化、目录改造与核心代码基础设施）" class="headerlink" title="Stage1（环境初始化、目录改造与核心代码基础设施）"></a>Stage1（环境初始化、目录改造与核心代码基础设施）</h2><p>使用 <a target="_blank" rel="noopener" href="https://github.com/scientific-python/cookie">scientific-python&#x2F;cookie</a> 完成 <strong>Stage 1（环境初始化、目录改造与核心代码基础设施）</strong> 的实操全流程如下。按照以下 4 步执行，15 分钟内即可搭建出一个符合 <em>Nature Communications</em> 标准的工程底座。</p>
+<hr>
+<h3 id="第-1-步：用-Cookie-生成骨架并初始化-Git"><a href="#第-1-步：用-Cookie-生成骨架并初始化-Git" class="headerlink" title="第 1 步：用 Cookie 生成骨架并初始化 Git"></a>第 1 步：用 Cookie 生成骨架并初始化 Git</h3><p>打开终端，进入你的工作目录，运行以下命令生成项目（假设你的项目包名为 <code>my_natcomm_pkg</code>）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 使用 pipx 运行 copier 生成模板（无需全局安装依赖）</span></span><br><span class="line">pipx run copier copy gh:scientific-python/cookie my_natcomm_project</span><br><span class="line"></span><br><span class="line"><span class="comment"># 交互式回答建议：</span></span><br><span class="line"><span class="comment"># - Project name: My NatComm Project</span></span><br><span class="line"><span class="comment"># - Package name: my_natcomm_pkg</span></span><br><span class="line"><span class="comment"># - Backend: hatchling (推荐，最现代简洁)</span></span><br><span class="line"><span class="comment"># - License: MIT (期刊最认可的开源协议)</span></span><br><span class="line"><span class="comment"># - Docs: None (论文代码直接写好根目录 README.md 即可，省去维护文档网页的精力)</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 进入目录并初始化 Git</span></span><br><span class="line"><span class="built_in">cd</span> my_natcomm_project</span><br><span class="line">git init</span><br><span class="line">git add .</span><br><span class="line">git commit -m <span class="string">&quot;chore: initialize project from scientific-python/cookie&quot;</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="第-2-步：适配论文复现的目录改造"><a href="#第-2-步：适配论文复现的目录改造" class="headerlink" title="第 2 步：适配论文复现的目录改造"></a>第 2 步：适配论文复现的目录改造</h3><p>原生模板是为纯软件库设计的，我们需要手动补充<strong>数据、实验脚本和论文图表</strong>的专用目录，并配置好 <code>.gitignore</code> 防止大文件污染仓库：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 创建论文实验与数据目录</span></span><br><span class="line"><span class="built_in">mkdir</span> -p data/raw data/processed data/demo</span><br><span class="line"><span class="built_in">mkdir</span> -p scripts</span><br><span class="line"><span class="built_in">mkdir</span> -p notebooks</span><br><span class="line"><span class="built_in">mkdir</span> -p results/figures</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 用 .gitkeep 占位，确保空文件夹能被 Git 追踪</span></span><br><span class="line"><span class="built_in">touch</span> data/raw/.gitkeep data/processed/.gitkeep data/demo/.gitkeep results/figures/.gitkeep</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 追加科研大文件屏蔽规则到 .gitignore</span></span><br><span class="line"><span class="built_in">cat</span> &lt;&lt; <span class="string">&#x27;EOF&#x27;</span> &gt;&gt; .gitignore</span><br><span class="line"></span><br><span class="line"><span class="comment"># --- Research Data &amp; Outputs ---</span></span><br><span class="line">data/raw/*</span><br><span class="line">!data/raw/.gitkeep</span><br><span class="line">data/processed/*</span><br><span class="line">!data/processed/.gitkeep</span><br><span class="line">results/*</span><br><span class="line">!results/figures/</span><br><span class="line">results/figures/*</span><br><span class="line">!results/figures/.gitkeep</span><br><span class="line">*.h5</span><br><span class="line">*.h5ad</span><br><span class="line">*.fastq*</span><br><span class="line">*.bam</span><br><span class="line">*.nc</span><br><span class="line">*.pth</span><br><span class="line">*.ckpt</span><br><span class="line">EOF</span><br><span class="line"></span><br><span class="line">git add .gitignore data/ scripts/ notebooks/ results/</span><br><span class="line">git commit -m <span class="string">&quot;chore: add research data, scripts, and figures directories&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><em>(注：<code>data/demo/</code> 没有被屏蔽，专门用来存放几 MB 的审稿人测试数据)</em></p>
+<hr>
+<h3 id="第-3-步：创建隔离环境与可编辑安装（关键）"><a href="#第-3-步：创建隔离环境与可编辑安装（关键）" class="headerlink" title="第 3 步：创建隔离环境与可编辑安装（关键）"></a>第 3 步：创建隔离环境与可编辑安装（关键）</h3><p>使用 Conda 隔离系统环境，并将 <code>src/</code> 下的代码以**可编辑模式（Editable Install）**挂载到环境中，确保后续在 <code>notebooks/</code> 或 <code>scripts/</code> 里随时能 <code>import my_natcomm_pkg</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 创建并激活专属 Conda 环境</span></span><br><span class="line">conda create -n natcomm_env python=3.11 -y</span><br><span class="line">conda activate natcomm_env</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 以可编辑模式安装当前项目，并同时安装测试和代码检查工具</span></span><br><span class="line">pip install -e <span class="string">&quot;.[test,dev]&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>管理核心依赖：</strong><br>打开根目录下的 <strong><code>pyproject.toml</code></strong>，找到 <code>dependencies = [...]</code> 字段，把你课题用到的核心包写进去（例如 <code>numpy</code>, <code>pandas</code>, <code>scipy</code>, <code>matplotlib</code>, <code>scikit-learn</code> 等）：</p>
+<figure class="highlight toml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[project]</span></span><br><span class="line"><span class="attr">name</span> = <span class="string">&quot;my_natcomm_pkg&quot;</span></span><br><span class="line"><span class="attr">version</span> = <span class="string">&quot;0.1.0&quot;</span></span><br><span class="line"><span class="attr">dependencies</span> = [</span><br><span class="line">    <span class="string">&quot;numpy&gt;=1.24&quot;</span>,</span><br><span class="line">    <span class="string">&quot;pandas&gt;=2.0&quot;</span>,</span><br><span class="line">    <span class="string">&quot;matplotlib&gt;=3.7&quot;</span>,</span><br><span class="line">    <span class="string">&quot;pyyaml&gt;=6.0&quot;</span>,</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>修改后重新运行一次 <code>pip install -e .</code> 即可自动安装。</p>
+<hr>
+<h3 id="第-4-步：写入基础核心模块（随机种子与路径管理）"><a href="#第-4-步：写入基础核心模块（随机种子与路径管理）" class="headerlink" title="第 4 步：写入基础核心模块（随机种子与路径管理）"></a>第 4 步：写入基础核心模块（随机种子与路径管理）</h3><p>在进入正式算法开发（Stage 2）前，先在 <code>src/my_natcomm_pkg/</code> 下建一个 <code>utils.py</code>，把<strong>全局随机种子</strong>和<strong>项目根目录定位</strong>写死，这是保证论文可复现的基石：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># src/my_natcomm_pkg/utils.py</span></span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line"><span class="keyword">import</span> random</span><br><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_project_root</span>() -&gt; Path:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;自动定位项目根目录，彻底杜绝绝对路径报错&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">return</span> Path(__file__).resolve().parents[<span class="number">2</span>]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">seed_everything</span>(<span class="params">seed: <span class="built_in">int</span> = <span class="number">42</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;固定所有常见库的随机种子，确保结果 100% 可复现&quot;&quot;&quot;</span></span><br><span class="line">    random.seed(seed)</span><br><span class="line">    os.environ[<span class="string">&quot;PYTHONHASHSEED&quot;</span>] = <span class="built_in">str</span>(seed)</span><br><span class="line">    np.random.seed(seed)</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        <span class="keyword">import</span> torch</span><br><span class="line">        torch.manual_seed(seed)</span><br><span class="line">        torch.cuda.manual_seed_all(seed)</span><br><span class="line">        torch.backends.cudnn.deterministic = <span class="literal">True</span></span><br><span class="line">    <span class="keyword">except</span> ImportError:</span><br><span class="line">        <span class="keyword">pass</span></span><br></pre></td></tr></table></figure>
+
+<p>同时，在 <code>tests/</code> 目录下写一个最基础的冒烟测试（<code>tests/test_utils.py</code>），验证整套脚手架是否跑通：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># tests/test_utils.py</span></span><br><span class="line"><span class="keyword">from</span> my_natcomm_pkg.utils <span class="keyword">import</span> get_project_root, seed_everything</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">test_environment_setup</span>():</span><br><span class="line">    root = get_project_root()</span><br><span class="line">    <span class="keyword">assert</span> (root / <span class="string">&quot;pyproject.toml&quot;</span>).exists()</span><br><span class="line">    seed_everything(<span class="number">42</span>)</span><br></pre></td></tr></table></figure>
+
+<p>在终端运行 <strong><code>pytest</code></strong>，看到绿色的 <strong><code>1 passed</code></strong>，即代表 <strong>Stage 1 圆满完成</strong>，可以正式开始你的课题算法开发了。</p>
+<h2 id="Stage2（研发与实验管线）"><a href="#Stage2（研发与实验管线）" class="headerlink" title="Stage2（研发与实验管线）"></a>Stage2（研发与实验管线）</h2><p><strong>Stage 2（研发与实验管线）</strong></p>
+<p><strong>的核心目标是：</strong></p>
+<p><strong>“在 Notebook 里快速试错，但把核心逻辑沉淀在 <code>src/</code>，并用配置文件驱动端到端流水线”</strong>。</p>
+<p>如果把所有代码都留在 Jupyter Notebook 里，后期修改参数、跑多组对照实验以及审稿人复现都会变成灾难。在 Stage 1 的骨架基础上，Stage 2 的标准开发工作流分为以下 4 步：</p>
+<hr>
+<h3 id="第-1-步：用配置文件（config-yaml）解耦参数与路径"><a href="#第-1-步：用配置文件（config-yaml）解耦参数与路径" class="headerlink" title="第 1 步：用配置文件（config.yaml）解耦参数与路径"></a>第 1 步：用配置文件（<code>config.yaml</code>）解耦参数与路径</h3><p>在项目根目录新建 <code>configs/default.yaml</code>。把所有数据路径、随机种子、模型超参数集中管理，<strong>严禁在 Python 代码里写死数字或路径</strong>。</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># configs/default.yaml</span></span><br><span class="line"><span class="attr">project:</span></span><br><span class="line">  <span class="attr">seed:</span> <span class="number">42</span></span><br><span class="line">  <span class="attr">mode:</span> <span class="string">&quot;demo&quot;</span>  <span class="comment"># 切换 &quot;demo&quot; 或 &quot;full&quot;，方便审稿人一键测试</span></span><br><span class="line"></span><br><span class="line"><span class="attr">paths:</span></span><br><span class="line">  <span class="attr">demo_data:</span> <span class="string">&quot;data/demo/sample_input.csv&quot;</span></span><br><span class="line">  <span class="attr">raw_data:</span> <span class="string">&quot;data/raw/full_dataset.csv&quot;</span></span><br><span class="line">  <span class="attr">processed_dir:</span> <span class="string">&quot;data/processed&quot;</span></span><br><span class="line">  <span class="attr">results_dir:</span> <span class="string">&quot;results&quot;</span></span><br><span class="line">  <span class="attr">figures_dir:</span> <span class="string">&quot;results/figures&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">model:</span></span><br><span class="line">  <span class="attr">learning_rate:</span> <span class="number">0.001</span></span><br><span class="line">  <span class="attr">epochs:</span> <span class="number">50</span></span><br><span class="line">  <span class="attr">threshold:</span> <span class="number">0.05</span></span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<p>在 <code>src/my_natcomm_pkg/utils.py</code> 中追加配置读取函数：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> yaml</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">load_config</span>(<span class="params">config_path: <span class="built_in">str</span> = <span class="string">&quot;configs/default.yaml&quot;</span></span>) -&gt; <span class="built_in">dict</span>:</span><br><span class="line">    root = get_project_root()</span><br><span class="line">    <span class="keyword">with</span> <span class="built_in">open</span>(root / config_path, <span class="string">&quot;r&quot;</span>, encoding=<span class="string">&quot;utf-8&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">        <span class="keyword">return</span> yaml.safe_load(f)</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<hr>
+<h3 id="第-2-步：建立“探索-抽离”的模块化循环"><a href="#第-2-步：建立“探索-抽离”的模块化循环" class="headerlink" title="第 2 步：建立“探索 -&gt; 抽离”的模块化循环"></a>第 2 步：建立“探索 -&gt; 抽离”的模块化循环</h3><p>这是日常写科研代码最关键的纪律，分为两个阶段动作：</p>
+<ol>
+<li><strong>快速原型（<code>notebooks/exp01_explore.ipynb</code>）</strong>：<ul>
+<li>在 Notebook 顶部直接调用你的包：<code>from my_natcomm_pkg.utils import load_config, seed_everything</code>。</li>
+<li>自由写代码测试数据清洗、统计检验或画图思路。</li>
+</ul>
+</li>
+<li><strong>代码抽离（移入 <code>src/my_natcomm_pkg/</code>）</strong>：<ul>
+<li>一旦某段逻辑（比如特征提取）验证有效，<strong>立刻把它封装成带类型注解（Type Hints）的纯函数</strong>，移入 <code>src/my_natcomm_pkg/preprocessing.py</code> 或 <code>model.py</code>。</li>
+<li><strong>原则</strong>：函数只接收数据（如 <code>pd.DataFrame</code> 或 <code>np.ndarray</code>）和参数，返回计算结果，不要在函数内部直接读取文件或画图。</li>
+</ul>
+</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># src/my_natcomm_pkg/analysis.py 示例</span></span><br><span class="line"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">run_core_algorithm</span>(<span class="params">df: pd.DataFrame, threshold: <span class="built_in">float</span></span>) -&gt; pd.DataFrame:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;核心分析逻辑：输入原始表，返回显著性结果表&quot;&quot;&quot;</span></span><br><span class="line">    <span class="comment"># 你的核心算法代码...</span></span><br><span class="line">    filtered = df[df[<span class="string">&quot;p_value&quot;</span>] &lt; threshold].copy()</span><br><span class="line">    <span class="keyword">return</span> filtered</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<hr>
+<h3 id="第-3-步：编写顺序流水线脚本（scripts-）"><a href="#第-3-步：编写顺序流水线脚本（scripts-）" class="headerlink" title="第 3 步：编写顺序流水线脚本（scripts/）"></a>第 3 步：编写顺序流水线脚本（<code>scripts/</code>）</h3><p>为了保证实验可复现，将整个计算流程拆解为<strong>按数字编号的独立脚本</strong>放在 <code>scripts/</code> 下。每个脚本只做一件事，并把中间结果保存到 <code>data/processed/</code> 或 <code>results/</code>：</p>
+<ul>
+<li><code>scripts/01_preprocess.py</code>：读取原始数据 -&gt; 清洗 -&gt; 输出 <code>data/processed/clean_data.parquet</code></li>
+<li><code>scripts/02_run_analysis.py</code>：读取清洗数据 -&gt; 调用 <code>src/</code> 核心算法 -&gt; 输出 <code>results/main_metrics.csv</code></li>
+<li><code>scripts/03_plot_figures.py</code>：读取 <code>results/main_metrics.csv</code> -&gt; 生成高清矢量图 <code>results/figures/Fig1.pdf</code></li>
+</ul>
+<p><strong><code>scripts/02_run_analysis.py</code> 标准写法示例：</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> argparse</span><br><span class="line"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd</span><br><span class="line"><span class="keyword">from</span> my_natcomm_pkg.utils <span class="keyword">import</span> get_project_root, load_config, seed_everything</span><br><span class="line"><span class="keyword">from</span> my_natcomm_pkg.analysis <span class="keyword">import</span> run_core_algorithm</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    <span class="comment"># 支持命令行指定不同配置文件（方便跑消融实验/补充实验）</span></span><br><span class="line">    parser = argparse.ArgumentParser()</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--config&quot;</span>, default=<span class="string">&quot;configs/default.yaml&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;Path to config file&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line"></span><br><span class="line">    cfg = load_config(args.config)</span><br><span class="line">    seed_everything(cfg[<span class="string">&quot;project&quot;</span>][<span class="string">&quot;seed&quot;</span>])</span><br><span class="line">    root = get_project_root()</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 1. 加载数据</span></span><br><span class="line">    input_path = root / cfg[<span class="string">&quot;paths&quot;</span>][<span class="string">&quot;processed_dir&quot;</span>] / <span class="string">&quot;clean_data.csv&quot;</span></span><br><span class="line">    df = pd.read_csv(input_path)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 2. 调用 src/ 中的核心模块</span></span><br><span class="line">    res_df = run_core_algorithm(df, threshold=cfg[<span class="string">&quot;model&quot;</span>][<span class="string">&quot;threshold&quot;</span>])</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 3. 保存结果</span></span><br><span class="line">    out_path = root / cfg[<span class="string">&quot;paths&quot;</span>][<span class="string">&quot;results_dir&quot;</span>] / <span class="string">&quot;main_metrics.csv&quot;</span></span><br><span class="line">    res_df.to_csv(out_path, index=<span class="literal">False</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;Analysis finished. Results saved to <span class="subst">&#123;out_path&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<hr>
+<h3 id="第-4-步：并行构建最小测试集（Demo-Data）与单元测试"><a href="#第-4-步：并行构建最小测试集（Demo-Data）与单元测试" class="headerlink" title="第 4 步：并行构建最小测试集（Demo Data）与单元测试"></a>第 4 步：并行构建最小测试集（Demo Data）与单元测试</h3><p>不要等到投稿前一周才去造测试数据，在 Stage 2 开发过程中就顺手完成：</p>
+<ol>
+<li><p><strong>生成 <code>data/demo/</code></strong>：从你的真实数据中抽取 50~100 行，或者用脚本生成一份格式完全一致的合成数据，存入 <code>data/demo/sample_input.csv</code>（控制在 5 MB 以内）。</p>
+</li>
+<li><p><strong>编写核心算法测试（<code>tests/test_analysis.py</code>）</strong>：用造出来的假数据测一下 <code>run_core_algorithm</code> 能不能跑通、输出维度对不对。</p>
+</li>
+<li><p><strong>每日收工前执行 3 条命令</strong>（代码质检与版本保存）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ruff check --fix .   <span class="comment"># 自动格式化代码、清理未使用的 import</span></span><br><span class="line">pytest               <span class="comment"># 确保新写的代码没有破坏原有功能</span></span><br><span class="line">git commit -am <span class="string">&quot;feat: implement core analysis pipeline&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+</li>
+</ol>
+<p>做到这一步，你的代码库就已经同时具备了<strong>科研探索的灵活性</strong>和<strong>工业级软件的严谨性</strong>。</p>
+<p>我们可以继续推进到 <strong>Stage 3 &amp; 4（构建一键复现总脚本 <code>run_all.sh</code> 与撰写符合期刊要求的 <code>README.md</code>）</strong>，或者针对你的具体课题展开：</p>
+<p><strong>Stage 3 &amp; 4 实操</strong>：如何编写支持 <code>demo</code> &#x2F; <code>full</code> 双模式的一键运行脚本，以及完整的 <em>Nat. Commun.</em> <strong><code>README.md</code> 模板</strong></p>
+<p><strong>多实验管理技巧</strong>：如果你的论文包含多个模型对比或消融实验（Ablation Study），如何通过 <code>configs/</code> 批量管理</p>
+<h2 id="Stage3（投稿前构建端到端复现管线"><a href="#Stage3（投稿前构建端到端复现管线" class="headerlink" title="Stage3（投稿前构建端到端复现管线)"></a>Stage3（投稿前构建端到端复现管线)</h2><p><strong>Stage 3（投稿前构建端到端复现管线）<strong>的核心目标是：</strong>“让审稿人在不看你代码细节的情况下，敲一行命令就能在 10 分钟内走完所有流程，并看到论文里的图表”</strong>。</p>
+<p>在这一阶段，我们需要把零散的脚本串联起来，把图表代码与计算逻辑彻底分离，并用全新的虚拟环境做一次“盲测”。具体分为以下 4 步：</p>
+<hr>
+<h3 id="第-1-步：实现-demo-与-full-双模式自动切换"><a href="#第-1-步：实现-demo-与-full-双模式自动切换" class="headerlink" title="第 1 步：实现 demo 与 full 双模式自动切换"></a>第 1 步：实现 <code>demo</code> 与 <code>full</code> 双模式自动切换</h3><p>审稿人通常没有时间下载几十 GB 的全量数据，他们只会用你仓库里自带的小样本测试代码是否能跑通。</p>
+<p>修改 <code>scripts/01_preprocess.py</code>，让它根据 <code>configs/default.yaml</code> 里的 <code>mode</code> 参数（或命令行传参）自动选择数据源：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># scripts/01_preprocess.py</span></span><br><span class="line"><span class="keyword">import</span> argparse</span><br><span class="line"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd</span><br><span class="line"><span class="keyword">from</span> my_natcomm_pkg.utils <span class="keyword">import</span> get_project_root, load_config</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    parser = argparse.ArgumentParser()</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--config&quot;</span>, default=<span class="string">&quot;configs/default.yaml&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--mode&quot;</span>, choices=[<span class="string">&quot;demo&quot;</span>, <span class="string">&quot;full&quot;</span>], default=<span class="literal">None</span>, <span class="built_in">help</span>=<span class="string">&quot;Override config mode&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line"></span><br><span class="line">    cfg = load_config(args.config)</span><br><span class="line">    root = get_project_root()</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 优先使用命令行指定的 mode，否则读取配置文件</span></span><br><span class="line">    mode = args.mode <span class="keyword">if</span> args.mode <span class="keyword">else</span> cfg[<span class="string">&quot;project&quot;</span>][<span class="string">&quot;mode&quot;</span>]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> mode == <span class="string">&quot;demo&quot;</span>:</span><br><span class="line">        raw_path = root / cfg[<span class="string">&quot;paths&quot;</span>][<span class="string">&quot;demo_data&quot;</span>]</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[INFO] Running in DEMO mode (fast verification)...&quot;</span>)</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        raw_path = root / cfg[<span class="string">&quot;paths&quot;</span>][<span class="string">&quot;raw_data&quot;</span>]</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[INFO] Running in FULL mode (reproducing paper results)...&quot;</span>)</span><br><span class="line"></span><br><span class="line">    df = pd.read_csv(raw_path)</span><br><span class="line">    <span class="comment"># ... 执行清洗逻辑 ...</span></span><br><span class="line">    out_path = root / cfg[<span class="string">&quot;paths&quot;</span>][<span class="string">&quot;processed_dir&quot;</span>] / <span class="string">&quot;clean_data.csv&quot;</span></span><br><span class="line">    df.to_csv(out_path, index=<span class="literal">False</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<hr>
+<h3 id="第-2-步：编写一键运行总控脚本（run-all-sh）"><a href="#第-2-步：编写一键运行总控脚本（run-all-sh）" class="headerlink" title="第 2 步：编写一键运行总控脚本（run_all.sh）"></a>第 2 步：编写一键运行总控脚本（<code>run_all.sh</code>）</h3><p>在项目根目录创建 <code>run_all.sh</code>。无论审稿人用 macOS 还是 Linux，只要运行 <code>bash run_all.sh demo</code> 就能串行跑完所有步骤。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/usr/bin/env bash</span></span><br><span class="line"><span class="comment"># 遇到任何报错立即停止执行（极其重要，防止掩盖错误）</span></span><br><span class="line"><span class="built_in">set</span> -e</span><br><span class="line"></span><br><span class="line"><span class="comment"># 默认运行 demo 模式，传入 full 则运行全量数据：bash run_all.sh full</span></span><br><span class="line">MODE=<span class="variable">$&#123;1:-demo&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;==========================================&quot;</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot; Starting Pipeline in [<span class="variable">$&#123;MODE&#125;</span>] mode&quot;</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;==========================================&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;[1/3] Preprocessing data...&quot;</span></span><br><span class="line">python scripts/01_preprocess.py --mode <span class="string">&quot;<span class="variable">$MODE</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;[2/3] Running core analysis...&quot;</span></span><br><span class="line">python scripts/02_run_analysis.py</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;[3/3] Generating paper figures...&quot;</span></span><br><span class="line">python scripts/03_plot_figures.py</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;==========================================&quot;</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot; Pipeline finished! Check results/figures/&quot;</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;==========================================&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<p>记得赋予脚本可执行权限：<code>chmod +x run_all.sh</code>。</p>
+<hr>
+<h3 id="第-3-步：建立“论文图表-脚本-Notebook”一一对应映射"><a href="#第-3-步：建立“论文图表-脚本-Notebook”一一对应映射" class="headerlink" title="第 3 步：建立“论文图表 &lt;-&gt; 脚本&#x2F;Notebook”一一对应映射"></a>第 3 步：建立“论文图表 &lt;-&gt; 脚本&#x2F;Notebook”一一对应映射</h3><p><em>Nature Communications</em> 审稿人常会核对某张图（如 Fig. 2b）的具体统计方法或配色数据。</p>
+<ol>
+<li><strong>禁止在绘图脚本里做复杂计算</strong>：<code>scripts/03_plot_figures.py</code> 或 <code>notebooks/Fig1_main.ipynb</code> 的唯一职责是<strong>读取 <code>results/</code> 里的中间表格（<code>.csv</code>），调用 <code>matplotlib</code>&#x2F;<code>seaborn</code> 画图，并导出矢量图</strong>。</li>
+<li><strong>文件命名严格对应论文</strong>：<ul>
+<li><code>notebooks/Fig1_workflow_and_overview.ipynb</code> -&gt; 输出 <code>results/figures/Fig1.pdf</code></li>
+<li><code>notebooks/Fig2_benchmark_comparison.ipynb</code> -&gt; 输出 <code>results/figures/Fig2.pdf</code></li>
+<li><code>notebooks/FigS1_sensitivity_analysis.ipynb</code> -&gt; 输出 <code>results/figures/FigS1.pdf</code></li>
+</ul>
+</li>
+<li><strong>导出格式规范</strong>：同时保存一份高分辨率位图（<code>.png</code>, <code>dpi=300</code>）方便审稿人快速预览，以及一份矢量图（<code>.pdf</code> 或 <code>.svg</code>）用于后期投稿排版。</li>
+</ol>
+<hr>
+<h3 id="第-4-步：执行“纯净环境盲测”（投稿前必做防翻车测试）"><a href="#第-4-步：执行“纯净环境盲测”（投稿前必做防翻车测试）" class="headerlink" title="第 4 步：执行“纯净环境盲测”（投稿前必做防翻车测试）"></a>第 4 步：执行“纯净环境盲测”（投稿前必做防翻车测试）</h3><p>在自己电脑上能跑通，往往是因为你本地全局环境里早就装好了某些依赖包，但你忘了写进 <code>pyproject.toml</code>。投稿前必须模拟审稿人的全新电脑做一次盲测：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 新建一个完全空白的测试环境</span></span><br><span class="line">conda create -n reviewer_test python=3.11 -y</span><br><span class="line">conda activate reviewer_test</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 仅按照你未来写在 README 里的步骤安装</span></span><br><span class="line">pip install .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 运行单元测试与一键 Demo 管线，并记录耗时</span></span><br><span class="line">pytest</span><br><span class="line"><span class="keyword">time</span> bash run_all.sh demo</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 测试无误后，清理临时环境</span></span><br><span class="line">conda deactivate</span><br><span class="line">conda <span class="built_in">env</span> remove -n reviewer_test -y</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<p><strong>验收标准</strong>：</p>
+<ul>
+<li><code>time bash run_all.sh demo</code> 全程无报错，且总耗时控制在 <strong>10 分钟以内</strong>（最好 1~2 分钟内）。</li>
+<li><code>results/figures/</code> 目录下成功生成了所有预期的图表文件。</li>
+<li>记下刚才 <code>time</code> 命令输出的实际耗时，直接填进下一阶段（Stage 4）<code>README.md</code> 的 <em>Expected run time</em> 栏目中。</li>
+</ul>
+<p>管线已经完全打通，接下来就是最后两步收尾工作：**Stage 4（撰写符合期刊 Checklist 的 <code>README.md</code>）**与 <strong>Stage 5（Zenodo 永久 DOI 归档）</strong>。需要我为你提供：</p>
+<p>一份<strong>直接复制可用的 <em>Nature Communications</em> 标准 <code>README.md</code> 模板</strong>（包含期刊强制要求的 Software Checklist 所有字段）</p>
+<p><strong>GitHub 关联 Zenodo 生成永久 DOI</strong> 的具体图文操作步骤</p>
+<h2 id="Stage4（文档编写与开源合规）"><a href="#Stage4（文档编写与开源合规）" class="headerlink" title="Stage4（文档编写与开源合规）"></a>Stage4（文档编写与开源合规）</h2><p>**Stage 4（文档编写与开源合规）**的核心任务是完成一份完全对齐 <em>Nature Communications</em> 官方 <a target="_blank" rel="noopener" href="https://assets-eu.researchsquare.com/files/rs-6598384/v1/171b868ddfeb90f4016f273e.pdf">Code and Software Submission Checklist</a> 的 <code>README.md</code> 文件。</p>
+<p>Nature 系列编辑部在代码初审（Technical Check）时，会逐条核对你的 README 是否包含 <strong>系统要求、安装指南（含耗时）、Demo 演示（含预期输出与耗时）、完整复现说明</strong> 以及 <strong>开源协议</strong>。</p>
+<hr>
+<h3 id="一、-直接可用的-Nature-Communications-标准-README-md-模板"><a href="#一、-直接可用的-Nature-Communications-标准-README-md-模板" class="headerlink" title="一、 直接可用的 Nature Communications 标准 README.md 模板"></a>一、 直接可用的 <em>Nature Communications</em> 标准 <code>README.md</code> 模板</h3><p>将以下内容完整复制到你项目根目录的 <code>README.md</code> 中，替换 <code>[方括号]</code> 内的信息即可：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br></pre></td><td class="code"><pre><span class="line"><span class="section"># [论文完整标题：例如 Deep learning reveals single-cell spatial dynamics in...]</span></span><br><span class="line"></span><br><span class="line">[<span class="string">![DOI</span>](<span class="link">https://zenodo.org</span>)](<span class="link">https://doi.org</span>)</span><br><span class="line">[<span class="string">![License: MIT</span>](<span class="link">https://shields.io</span>)](<span class="link">https://opensource.org</span>)</span><br><span class="line"></span><br><span class="line">Official code repository for the manuscript: <span class="strong">**&quot;[论文完整标题]&quot;**</span> (<span class="emphasis">*Nature Communications*</span>, [年份]).</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 1. Overview</span></span><br><span class="line">[用 2-3 句话简述该仓库的功能，例如：This repository contains the source code, preprocessing pipelines, and figure generation scripts to reproduce the analyses and figures presented in our study.]</span><br><span class="line"></span><br><span class="line"><span class="section">### Repository Structure</span></span><br><span class="line"><span class="bullet">*</span> <span class="code">`src/my_natcomm_pkg/`</span>: Core algorithms, statistical models, and utility functions.</span><br><span class="line"><span class="bullet">*</span> <span class="code">`scripts/`</span>: Sequential execution scripts (<span class="code">`01_`</span> to <span class="code">`03_`</span>) for data processing, analysis, and plotting.</span><br><span class="line"><span class="bullet">*</span> <span class="code">`notebooks/`</span>: Jupyter notebooks corresponding to main and supplementary figures (<span class="code">`Fig1`</span> - <span class="code">`FigS1`</span>).</span><br><span class="line"><span class="bullet">*</span> <span class="code">`configs/`</span>: YAML configuration files for hyperparameters and file paths.</span><br><span class="line"><span class="bullet">*</span> <span class="code">`data/demo/`</span>: Lightweight synthetic/subset dataset for quick verification.</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 2. System Requirements</span></span><br><span class="line"></span><br><span class="line"><span class="section">### Hardware Requirements</span></span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Demo &amp; Standard Analysis:**</span> Requires only a standard computer with enough RAM to support in-memory operations (tested on 16 GB RAM, 4 CPU cores).</span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Full Dataset Training (Optional):**</span> [如果涉及大模型或海量数据，写明GPU需求，例如：Tested on an NVIDIA A100 GPU (40 GB VRAM); otherwise, write: No GPU required.]</span><br><span class="line"></span><br><span class="line"><span class="section">### Software Requirements</span></span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Operating Systems:**</span> Tested on macOS Sonoma (14.5) and Ubuntu 22.04 LTS.</span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Python Version:**</span> Python 3.11 (compatible with Python &gt;= 3.10).</span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Key Dependencies:**</span> <span class="code">`numpy&gt;=1.24`</span>, <span class="code">`pandas&gt;=2.0`</span>, <span class="code">`scipy&gt;=1.10`</span>, <span class="code">`matplotlib&gt;=3.7`</span>, <span class="code">`pyyaml&gt;=6.0`</span> (full list specified in <span class="code">`pyproject.toml`</span>).</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 3. Installation Guide</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">1.</span> <span class="strong">**Clone the repository:**</span></span><br><span class="line">   <span class="code">```bash</span></span><br><span class="line"><span class="code">   git clone https://github.com[你的GitHub用户名]/[你的仓库名].git</span></span><br><span class="line"><span class="code">   cd [你的仓库名]</span></span><br><span class="line"><span class="code">   ```</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">2.</span> <span class="strong">**Create and activate a Conda environment:**</span></span><br><span class="line">   <span class="code">```bash</span></span><br><span class="line"><span class="code">   conda create -n natcomm_env python=3.11 -y</span></span><br><span class="line"><span class="code">   conda activate natcomm_env</span></span><br><span class="line"><span class="code">   ```</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">3.</span> <span class="strong">**Install the package and dependencies:**</span></span><br><span class="line">   <span class="code">```bash</span></span><br><span class="line"><span class="code">   pip install .</span></span><br><span class="line"><span class="code">   ```</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Typical install time:**</span> Approximately <span class="strong">**2–3 minutes**</span> on a normal desktop computer with a standard internet connection.</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 4. Demo (Quick Verification)</span></span><br><span class="line"></span><br><span class="line">We provide a lightweight demo dataset in <span class="code">`data/demo/`</span> to verify the installation and end-to-end pipeline without downloading the full dataset.</span><br><span class="line"></span><br><span class="line"><span class="section">### Instructions to run on data</span></span><br><span class="line">Run the automated demo pipeline from the root directory:</span><br><span class="line"><span class="code">```bash</span></span><br><span class="line"><span class="code">bash run_all.sh demo</span></span><br><span class="line"><span class="code">```</span></span><br><span class="line"></span><br><span class="line"><span class="section">### Expected output</span></span><br><span class="line"><span class="bullet">*</span> Processed intermediate table saved to <span class="code">`data/processed/clean_data.csv`</span>.</span><br><span class="line"><span class="bullet">*</span> Summary statistical metrics saved to <span class="code">`results/main_metrics.csv`</span>.</span><br><span class="line"><span class="bullet">*</span> Reproduced demo plots saved to <span class="code">`results/figures/Fig1.pdf`</span> and <span class="code">`results/figures/Fig2.pdf`</span>.</span><br><span class="line"></span><br><span class="line"><span class="bullet">*</span> <span class="strong">**Expected run time for demo:**</span> Approximately <span class="strong">**30 seconds**</span> on a standard laptop.</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 5. Instructions for Use (Reproducing Paper Results)</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">1.</span> <span class="strong">**Download Full Dataset:**</span></span><br><span class="line">   Download the raw datasets from [Zenodo / GEO / Figshare 链接，并注明编号，例如：GEO accession GSEXXXXXX] and place all files into the <span class="code">`data/raw/`</span> directory.</span><br><span class="line"></span><br><span class="line"><span class="bullet">2.</span> <span class="strong">**Run Full Pipeline:**</span></span><br><span class="line">   Execute the pipeline in <span class="code">`full`</span> mode:</span><br><span class="line">   <span class="code">```bash</span></span><br><span class="line"><span class="code">   bash run_all.sh full</span></span><br><span class="line"><span class="code">   ```</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">3.</span> <span class="strong">**Generate Specific Figures:**</span></span><br><span class="line">   To inspect or customize individual panels, launch Jupyter and run the corresponding notebooks in <span class="code">`notebooks/`</span> (e.g., <span class="code">`notebooks/Fig1_workflow_and_overview.ipynb`</span>).</span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"><span class="section">## 6. License</span></span><br><span class="line">This project is covered under the <span class="strong">**MIT License**</span>. See the <span class="code">`LICENSE`</span> file for details.</span><br><span class="line"></span><br><span class="line"><span class="section">## 7. Citation</span></span><br><span class="line">If you use this code in your research, please cite:</span><br><span class="line"><span class="quote">&gt; [第一作者姓, 名] et al. [论文标题]. <span class="emphasis">*Nature Communications*</span> ([年份]). DOI: [文章或Zenodo DOI]</span></span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+<hr>
+<h3 id="二、-Stage-4-合规自查清单（提交前核对-4-项）"><a href="#二、-Stage-4-合规自查清单（提交前核对-4-项）" class="headerlink" title="二、 Stage 4 合规自查清单（提交前核对 4 项）"></a>二、 Stage 4 合规自查清单（提交前核对 4 项）</h3><p>在把代码推送到 GitHub 设为 Public（或提供审稿人私有访问链接）前，逐一确认以下 4 点：</p>
+<ol>
+<li><p><strong>开源协议（<code>LICENSE</code> 文件）</strong>：</p>
+<ul>
+<li>确认仓库根目录存在 <code>LICENSE</code> 文件（<code>scientific-python/cookie</code> 在 Stage 1 已帮你生成）。</li>
+<li><em>Nature</em> 要求必须是 <strong>OSI（Open Source Initiative）认证的开源协议</strong>（MIT、BSD-3-Clause、Apache-2.0、GPL-3.0 均可，切忌使用自创的“仅限非商业用途”协议，编辑部会直接打回）。</li>
+</ul>
+</li>
+<li><p><strong>版本号与依赖锁定</strong>：</p>
+<ul>
+<li>虽然 <code>pyproject.toml</code> 里写了宽松版本（如 <code>numpy&gt;=1.24</code>）方便用户安装，但建议在根目录额外导出一个精确快照文件 <strong><code>environment_frozen.yml</code></strong>（运行 <code>conda env export &gt; environment_frozen.yml</code>），并在 README 中提一句“若遇到依赖冲突可参考此精确环境”，双保险防止几年后库升级导致代码失效。</li>
+</ul>
+</li>
+<li><p><strong>检查敏感信息与绝对路径</strong>：</p>
+<ul>
+<li><p>在项目根目录运行全局搜索，确保没有任何残留的本机用户名路径（如 <code>/Users/</code>、<code>/home/</code>、<code>C:\</code>）或 API 密钥：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">grep -rnE <span class="string">&quot;/Users/|/home/|C:\\\\&quot;</span> src/ scripts/ notebooks/ configs/</span><br></pre></td></tr></table></figure>
+
+<p>请谨慎使用此类代码。</p>
+</li>
+</ul>
+</li>
+<li><p><strong>Notebook 输出清理与保留</strong>：</p>
+<ul>
+<li>对于 <code>notebooks/</code> 里的图表 Notebook，建议在提交前<strong>全部从头到尾运行一遍（Restart &amp; Run All）并保存输出图像</strong>，这样审稿人直接在 GitHub 网页上点开 <code>.ipynb</code> 文件就能看到图表，无需本地运行也能直观审阅。</li>
+</ul>
+</li>
+</ol>
+<p>至此，代码开发与文档准备已全部完成。如果需要了解最后一步 <strong>Stage 5（如何在论文原则性接收后将 GitHub 仓库绑定 Zenodo 生成永久 DOI，以及论文中 Code Availability 声明的标准写法）</strong>，随时告诉我。</p>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/08/making-lab-meeting-slides/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          如何做组会报告PPT
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
