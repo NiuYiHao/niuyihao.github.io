@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>反重力多agent流水线 | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        反重力多agent流水线
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        反重力多agent流水线
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-08</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>4 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>1.3k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <p><a target="_blank" rel="noopener" href="https://antigravity.google/"><strong>Antigravity</strong></a> <strong>的并行多智能体流水线（以 <code>/swarm</code> 模式为例）采用“中央协调者（Coordinator）+ 共享公告板（Board）+ 隔离工作区（Git Worktree）+ 独立验证者（Verifier）”的四段式流水线设计</strong>。 它不是让几个 AI 在同一个文件夹里盲目抢着改代码，而是像一个微型软件工厂一样严格划分角色、隔离文件边界并交叉验收。 [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">1</a>, <a target="_blank" rel="noopener" href="https://www.51cto.com/article/863291.html">2</a>, <a target="_blank" rel="noopener" href="https://pasqualepillitteri.it/zh/news/33205/antigravity-swarm-shiyong-zhinengti-tuandui">3</a>]</p>
+<hr>
+<h2 id="1-完整执行流水线（5-个阶段）"><a href="#1-完整执行流水线（5-个阶段）" class="headerlink" title="1. 完整执行流水线（5 个阶段）"></a>1. 完整执行流水线（5 个阶段）</h2><p>当你输入 <code>/swarm &lt;你的需求&gt;</code> 后，底层引擎（<code>localharness</code>）会按以下 pipeline 推进： [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/a-practitioners-cheat-sheet-to-multi-agent-workflows-in-google-antigravity-93520180bfea">1</a>, <a target="_blank" rel="noopener" href="https://www.51cto.com/article/863291.html">2</a>]</p>
+<h3 id="阶段一：任务拆解与边界锁定（Coordinator-规划）"><a href="#阶段一：任务拆解与边界锁定（Coordinator-规划）" class="headerlink" title="阶段一：任务拆解与边界锁定（Coordinator 规划）"></a>阶段一：任务拆解与边界锁定（Coordinator 规划）</h3><ul>
+<li><strong>角色切换</strong>。当前主对话自动升级为 <strong>Coordinator（协调者，通常由推理能力最强的模型担任）</strong>。</li>
+<li><strong>划分边界</strong>。协调者分析代码库，决定需要派出的子智能体数量，并为每个子智能体划定<strong>互不重叠的文件目录与接口契约</strong>（例如前端改 <code>src/ui/</code>，后端改 <code>src/api/</code>）。</li>
+<li><strong>初始化公告板</strong>。生成一张共享状态面板（Swarm Board），把拆分好的子任务挂上去。 [<a target="_blank" rel="noopener" href="https://apifox.com/apiskills/google-antigravity-swarm/">1</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">2</a>, <a target="_blank" rel="noopener" href="https://pasqualepillitteri.it/zh/news/33205/antigravity-swarm-shiyong-zhinengti-tuandui">3</a>, <a target="_blank" rel="noopener" href="https://www.openai-hub.com/news/3115/">4</a>]</li>
+</ul>
+<h3 id="阶段二：环境隔离与并行派生（Git-Worktree-隔离）"><a href="#阶段二：环境隔离与并行派生（Git-Worktree-隔离）" class="headerlink" title="阶段二：环境隔离与并行派生（Git Worktree 隔离）"></a>阶段二：环境隔离与并行派生（Git Worktree 隔离）</h3><ul>
+<li><strong>独立上下文</strong>。协调者通过 <code>invoke_subagent</code> 唤醒多个 <strong>Worker（执行子智能体）</strong>。每个 Worker 拥有全新、干净的上下文窗口，避免主对话过长导致“健忘”或 Token 爆炸。 [<a target="_blank" rel="noopener" href="https://antigravity.google/docs/learn/how-agents-work/">1</a>, <a target="_blank" rel="noopener" href="https://antigravity.google/docs/subagents/">2</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">3</a>]</li>
+<li><strong>物理目录隔离</strong>。为防止多个 AI 同时修改同一份文件导致代码冲突，引擎会利用 <strong>Git Worktree</strong> 为并行改码的 Worker 分配独立的本地工作目录与分支，做到“各改各的、互不踩脚”。 [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">1</a>, <a target="_blank" rel="noopener" href="https://www.51cto.com/article/863291.html">2</a>]</li>
+</ul>
+<h3 id="阶段三：多线程并行施工与公告板通信"><a href="#阶段三：多线程并行施工与公告板通信" class="headerlink" title="阶段三：多线程并行施工与公告板通信"></a>阶段三：多线程并行施工与公告板通信</h3><ul>
+<li><strong>并发干活</strong>。前端 Worker、接口 Worker、测试 Worker 同时启动编写代码与运行局部命令（休眠的 Worker 不消耗 Token）。 [<a target="_blank" rel="noopener" href="https://antigravity.google/docs/learn/how-agents-work/">1</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">2</a>]</li>
+<li><strong>异步对讲</strong>。Worker 之间不直接长篇大论聊天，而是通过向 <strong>Swarm Board（共享公告板）</strong> 发布简短状态、API 路径或疑难证据来同步进度。 [<a target="_blank" rel="noopener" href="https://antigravity.google/docs/swarm/">1</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">2</a>, <a target="_blank" rel="noopener" href="https://pasqualepillitteri.it/zh/news/33205/antigravity-swarm-shiyong-zhinengti-tuandui">3</a>]</li>
+<li><strong>动态模型路由</strong>。简单重复的写代码、跑单测由高性价比的快速模型（如 Gemini 4 Hydrogen &#x2F; Flash）执行；一旦某个 Worker 卡在复杂 Bug 上，协调者会动态介入或升级为高智商推理模型（如 Gemini 4 Carbon）破局。 [<a target="_blank" rel="noopener" href="https://jp.linkedin.com/pulse/inside-multi-agent-orchestration-distributed-systems-breakdown-%E5%AE%87%E7%9F%B3-%E5%BC%A0-eexbc?tl=ja">1</a>, <a target="_blank" rel="noopener" href="https://www.openai-hub.com/news/3115/">2</a>]</li>
+</ul>
+<h3 id="阶段四：代码合并与独立验收（Verifier-审查）"><a href="#阶段四：代码合并与独立验收（Verifier-审查）" class="headerlink" title="阶段四：代码合并与独立验收（Verifier 审查）"></a>阶段四：代码合并与独立验收（Verifier 审查）</h3><ul>
+<li><strong>唤醒验证者</strong>。当所有 Worker 在公告板上报告“任务完成”后，协调者会自动唤醒 <strong>Verifier（验证子智能体）</strong>。</li>
+<li><strong>交叉审查与全量测试</strong>。Verifier 不参与写业务代码，专门负责合并各分支改动、审查代码差异（Diff），并运行全量测试套件或拉起内置浏览器进行端到端验收。</li>
+<li><strong>打回重修</strong>。如果测试不通过，Verifier 会把报错日志贴回公告板，打回给对应的 Worker 局部修复，直到全绿通过。 [<a target="_blank" rel="noopener" href="https://antigravity.google/docs/swarm/">1</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">2</a>, <a target="_blank" rel="noopener" href="https://www.openai-hub.com/news/3115/">3</a>]</li>
+</ul>
+<h3 id="阶段五：汇总交付与人类审批（HITL）"><a href="#阶段五：汇总交付与人类审批（HITL）" class="headerlink" title="阶段五：汇总交付与人类审批（HITL）"></a>阶段五：汇总交付与人类审批（HITL）</h3><ul>
+<li><strong>成果汇总</strong>。所有检查通过后，协调者收敛全局轨迹，向你输出最终的修改摘要、测试截图或 Pull Request 预览，等待你最终确认合入。 [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">1</a>, <a target="_blank" rel="noopener" href="https://www.51cto.com/article/863291.html">2</a>, <a target="_blank" rel="noopener" href="https://www.openai-hub.com/news/3115/">3</a>]</li>
+</ul>
+<hr>
+<h2 id="2-三种并行调度模式对比"><a href="#2-三种并行调度模式对比" class="headerlink" title="2. 三种并行调度模式对比"></a>2. 三种并行调度模式对比</h2><p>除了全自动的 <code>/swarm</code>，Antigravity 还提供了另外两种不同粒度的流水线，方便按需选择： [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/a-practitioners-cheat-sheet-to-multi-agent-workflows-in-google-antigravity-93520180bfea">1</a>, <a target="_blank" rel="noopener" href="https://jp.linkedin.com/pulse/inside-multi-agent-orchestration-distributed-systems-breakdown-%E5%AE%87%E7%9F%B3-%E5%BC%A0-eexbc?tl=ja">2</a>]</p>
+<table>
+<thead>
+<tr>
+<th><strong>模式 &#x2F; 指令</strong></th>
+<th><strong>调度机制</strong></th>
+<th><strong>适用场景</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>/swarm</code></strong><br>（蜂群动态协同）</td>
+<td>协调者动态派活 + 公告板沟通 + Verifier 独立验收</td>
+<td><strong>跨模块开发</strong>（如同时做前端界面、后端接口和单元测试）</td>
+</tr>
+<tr>
+<td><strong><code>/run-workflow</code></strong><br>（确定性流水线）</td>
+<td>用 Python 脚本硬编码 <code>parallel()</code> 并发和 <code>pipeline()</code> 串行阶段，强制校验 JSON 输出格式</td>
+<td><strong>批量固定动作</strong>（如同时扫描 50 个文件的安全漏洞并汇总报告）</td>
+</tr>
+<tr>
+<td><strong><code>/teamwork</code></strong><br>（对抗式深度协作）</td>
+<td>引入 Critic（批评者）、Challenger（挑战者）互相挑刺，支持跨天长周期运行</td>
+<td><strong>大型重构或开放性研究</strong>（如整库架构迁移、复杂算法推演）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-人工如何实时干预流水线？"><a href="#3-人工如何实时干预流水线？" class="headerlink" title="3. 人工如何实时干预流水线？"></a>3. 人工如何实时干预流水线？</h2><p>在多智能体并行跑起来时，你不需要干等，可以通过以下方式随时介入：</p>
+<ul>
+<li><strong>全局改需求</strong>。直接在主聊天框给协调者发消息，它会自动更新公告板通知所有 Worker 调整方向。</li>
+<li><strong>私聊单个智能体</strong>。在 CLI 中输入 <code>@worker-名字</code>（例如 <code>@verifier 顺便跑一下集成测试</code>），或在 App 的 <strong>Hive（蜂巢视图）</strong> 中点击对应六边形节点单独下指令。</li>
+<li><strong>批量审批权限</strong>。在终端按 <code>Alt+J</code> 一键跳转到下一个等待权限审批的 Worker，按 <code>Ctrl+K</code> 放行，按 <code>Alt+S</code> 随时打开实时公告板看板。 [<a target="_blank" rel="noopener" href="https://medium.com/google-cloud/a-practitioners-cheat-sheet-to-multi-agent-workflows-in-google-antigravity-93520180bfea">1</a>, <a target="_blank" rel="noopener" href="https://medium.com/google-cloud/agent-swarm-development-with-antigravity-part-1-why-swarms-and-what-swarm-offers-966c7c860777">2</a>]</li>
+</ul>
+<p>如果你想实际体验这套流水线，可以告诉我：</p>
+<ul>
+<li>你打算用 <strong>Antigravity 桌面端</strong> 还是 <strong>CLI 命令行</strong></li>
+<li>手头想拆分的<strong>具体任务场景</strong>（例如前后端联调、批量重构代码、还是多文件测试修复）</li>
+</ul>
+<p>我可以帮你写一段最容易触发完美分工的 <code>/swarm</code> 启动提示词。</p>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/08/building-a-reproducible-github-project/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          如何搭建一个小NC用的github项目？从零开发的管线是？
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
