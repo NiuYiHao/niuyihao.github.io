@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>如何搓出自己的PPT模板 | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        如何搓出自己的PPT模板
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        如何搓出自己的PPT模板
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-10</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>8 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>2.4k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <h2 id="设计思路"><a href="#设计思路" class="headerlink" title="设计思路"></a>设计思路</h2><p>在 PPT 设计的 pipeline 中，**母版与视觉规范（Master &amp; Design Spec）**是决定整份幻灯片“一致性和制作效率”的核心底座。把规范前置做好，后续填内容时就不需要反复调字号、对齐或改颜色。</p>
+<p>结合学术汇报与科研展示的高可读性需求，可以直接按以下 <strong>5 个核心模块</strong>来搭建：</p>
+<hr>
+<h3 id="1-布局网格与安全区（Grid-Margins）"><a href="#1-布局网格与安全区（Grid-Margins）" class="headerlink" title="1. 布局网格与安全区（Grid &amp; Margins）"></a>1. 布局网格与安全区（Grid &amp; Margins）</h3><ul>
+<li><strong>统一画布比例</strong>：默认使用 <strong>16:9（33.867 cm × 19.05 cm）</strong>，适配绝大多数投影仪与显示器。</li>
+<li><strong>划定安全边距</strong>：四周留出 <strong>1.5–2.0 cm</strong> 呼吸区，避免内容贴边被投影裁剪；顶部预留 <strong>2.5–3.2 cm</strong> 给导航条和页面标题。</li>
+<li><strong>建立对齐网格</strong>：在母版中设置参考线（如左右双栏 <code>1:1</code> 或 <code>1:1.6</code> 黄金比例、三栏等分线），所有文本框、图注与图片严格吸附参考线。</li>
+</ul>
+<hr>
+<h3 id="2-色彩系统（Color-Palette）"><a href="#2-色彩系统（Color-Palette）" class="headerlink" title="2. 色彩系统（Color Palette）"></a>2. 色彩系统（Color Palette）</h3><p>遵循 <strong>“主色 + 低饱和辅助色 + 中性色”</strong> 原则，避免页面花哨：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>建议用色方向</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>背景色</strong></td>
+<td>纯白 <code>#FFFFFF</code> 或极浅暖灰 <code>#F8F9FA</code></td>
+<td>正文页底色，保证高对比度与打印友好</td>
+</tr>
+<tr>
+<td><strong>主色（Primary）</strong></td>
+<td>深海蓝 <code>#1E3A8A</code> 或 靛青 <code>#0F4C81</code></td>
+<td>标题、当前章节高亮、核心数据强调</td>
+</tr>
+<tr>
+<td><strong>低饱和辅助色</strong></td>
+<td>雾霾蓝 <code>#64748B</code> &#x2F; 浅灰蓝 <code>#E2E8F0</code></td>
+<td>导航条描边、次要标签、表格表头底色</td>
+</tr>
+<tr>
+<td><strong>警示&#x2F;强调色</strong></td>
+<td>砖红 <code>#B91C1C</code> 或 琥珀橙 <code>#D97706</code></td>
+<td>仅用于关键异常值、核心结论框（全页不超过 1 处）</td>
+</tr>
+<tr>
+<td><strong>正文字色</strong></td>
+<td>深炭灰 <code>#1F2937</code>（主文）&#x2F; 中灰 <code>#6B7280</code>（注释）</td>
+<td>替代纯黑 <code>#000000</code>，长时间观看更柔和</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="3-字体与层级规范（Typography-Hierarchy）"><a href="#3-字体与层级规范（Typography-Hierarchy）" class="headerlink" title="3. 字体与层级规范（Typography Hierarchy）"></a>3. 字体与层级规范（Typography Hierarchy）</h3><ul>
+<li><strong>字体搭配</strong>：<ul>
+<li><strong>中文</strong>：微软雅黑 &#x2F; 思源黑体 &#x2F; 苹方（无衬线体，屏幕显示清晰）。</li>
+<li><strong>英文与数字</strong>：Arial &#x2F; Helvetica &#x2F; Calibri &#x2F; Segoe UI（与中文字体字重匹配，公式与编号更规整）。</li>
+</ul>
+</li>
+<li><strong>字号阶梯（严格限制在 4 档以内）</strong>：<ul>
+<li><strong>封面主标题</strong>：36–44 pt（加粗）</li>
+<li><strong>内页标题 &#x2F; 结论句</strong>：24–28 pt（加粗，建议控制在 1–2 行内）</li>
+<li><strong>正文与要点</strong>：16–20 pt（常规，行距 <strong>1.2–1.3 倍</strong>，段后距 6–10 pt）</li>
+<li><strong>图注 &#x2F; 参考文献 &#x2F; 页码</strong>：12–14 pt（中灰，不抢主体视觉）</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="4-章节导航条与母版版式（Master-Layouts）"><a href="#4-章节导航条与母版版式（Master-Layouts）" class="headerlink" title="4. 章节导航条与母版版式（Master Layouts）"></a>4. 章节导航条与母版版式（Master Layouts）</h3><p>在 <code>视图 -&gt; 幻灯片母版</code> 中预先建好 <strong>4–5 种高频版式</strong>，不要所有页面都用空白页硬拼：</p>
+<ol>
+<li><strong>封面页版式</strong>：主标题、副标题、汇报人&#x2F;日期、课题组或单位标识。</li>
+<li><strong>章节过渡页版式</strong>：大号章节序号 + 本章核心问题，用于切换大模块。</li>
+<li><strong>顶部&#x2F;侧边导航正文页版式</strong>：<ul>
+<li>顶部或左侧放置低饱和度描边胶囊&#x2F;进度条（如 <code>背景 → 方法 → 结果 → 讨论</code>）。</li>
+<li>按不同章节复制对应母版，仅将<strong>当前章节设为实心主色高亮</strong>，其余保持浅灰细描边，翻页时视觉零抖动。</li>
+</ul>
+</li>
+<li><strong>左图右文 &#x2F; 上文下图版式</strong>：专门适配科研结果图、电镜&#x2F;模拟示意图与结论要点对照。</li>
+<li><strong>双图对比版式</strong>：左右等宽占位符，自带对齐的图题与图注框。</li>
+</ol>
+<hr>
+<h3 id="5-组件与元素统一样式（UI-Components）"><a href="#5-组件与元素统一样式（UI-Components）" class="headerlink" title="5. 组件与元素统一样式（UI Components）"></a>5. 组件与元素统一样式（UI Components）</h3><ul>
+<li><strong>卡片与边框</strong>：如需区分模块，统一使用 <strong>圆角 4–6 px + 1 pt 浅灰描边（<code>#CBD5E1</code>）+ 极浅底色</strong>，避免厚重阴影。</li>
+<li><strong>图表与图注规范</strong>：<ul>
+<li>所有外部导入的图片（如 Python&#x2F;Matplotlib、PyMOL&#x2F;ChimeraX 导出的图）统一字号映射，确保放入 PPT 后图内坐标轴字号不小于 <strong>12 pt</strong>。</li>
+<li>箭头与标注线统一粗细（<code>1.5–2 pt</code>）与端点样式。</li>
+</ul>
+</li>
+</ul>
+<p>如果你想把这套规范直接落成可用文件，可以告诉我：</p>
+<ul>
+<li><strong>制作软件</strong>（如 PowerPoint、WPS 或脚本自动化生成）</li>
+<li><strong>导航条偏好</strong>（顶部横向胶囊式 &#x2F; 左侧竖向目录式 &#x2F; 极简底部细进度条）</li>
+</ul>
+<p>我可以帮你整理一份可直接复制使用的 <strong>母版搭建清单</strong> 或 <strong><code>design_spec</code> 配置文件模板</strong>。</p>
+<h2 id="实践"><a href="#实践" class="headerlink" title="实践"></a>实践</h2><p>在 <strong>PowerPoint（PPT）</strong> 中搭建母版与视觉规范，最稳妥的做法是利用 <strong>“主题色 + 主题字体 + 多套章节母版版式”</strong> 的组合。设置好之后，新建页面只需一键切换版式，就能自动对齐并切换章节高亮状态。</p>
+<p>以下是可直接在 PowerPoint 中按步操作的 <strong>母版搭建清单</strong>：</p>
+<hr>
+<h3 id="第一步：全局主题与网格底子（1-分钟搞定）"><a href="#第一步：全局主题与网格底子（1-分钟搞定）" class="headerlink" title="第一步：全局主题与网格底子（1 分钟搞定）"></a>第一步：全局主题与网格底子（1 分钟搞定）</h3><ol>
+<li><strong>打开母版视图</strong>：点击顶部菜单栏 <strong><code>视图</code> → <code>幻灯片母版</code></strong>。</li>
+<li><strong>锁定画布尺寸</strong>：点击 <code>幻灯片大小</code> → 确认选择 <strong><code>宽屏 (16:9)</code></strong>。</li>
+<li><strong>预设主题色与字体</strong>（确保后续新建文本框自动套用规范）：<ul>
+<li>点击母版选项卡中的 <strong><code>颜色</code> → <code>自定义颜色</code></strong>：<ul>
+<li><strong>文字&#x2F;背景 - 深色 1</strong>：<code>#1F2937</code>（深炭灰，代替纯黑正文）</li>
+<li><strong>文字&#x2F;背景 - 浅色 1</strong>：<code>#FFFFFF</code>（纯白背景）</li>
+<li><strong>着色 1（主色）</strong>：<code>#0F4C81</code>（靛青&#x2F;深海蓝，用于标题与高亮）</li>
+<li><strong>着色 2（低饱和辅色）</strong>：<code>#64748B</code>（雾霾蓝，用于次级元素）</li>
+<li><strong>着色 3（浅边框&#x2F;底色）</strong>：<code>#E2E8F0</code>（浅灰蓝，用于描边与分割线）</li>
+<li><strong>着色 4（强调色）</strong>：<code>#D97706</code> 或 <code>#B91C1C</code>（用于核心结论标注）</li>
+</ul>
+</li>
+<li>点击 <strong><code>字体</code> → <code>自定义字体</code></strong>：<ul>
+<li><strong>标题字体</strong>：英文字体选 <code>Arial</code> 或 <code>Segoe UI</code>，中文字体选 <code>微软雅黑</code> 或 <code>思源黑体</code>。</li>
+<li><strong>正文字体</strong>：同上，保持全篇无衬线统一。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>拉出参考线</strong>：右键空白处 → <code>网格和参考线</code> → 勾选 <strong><code>参考线</code></strong>，在上下左右各距边缘 <strong>1.5 cm</strong> 处拉出 4 条安全边界线，中间拉 1 条垂直中线。</li>
+</ol>
+<hr>
+<h3 id="第二步：搭建-5-套高频母版版式（核心效率来源）"><a href="#第二步：搭建-5-套高频母版版式（核心效率来源）" class="headerlink" title="第二步：搭建 5 套高频母版版式（核心效率来源）"></a>第二步：搭建 5 套高频母版版式（核心效率来源）</h3><p>在左侧缩略图栏中，先保留最顶部的**总母版（第 1 张大缩略图）**设置页脚与页码，然后在下方右键 <strong><code>插入版式</code></strong>，建立以下 5 种常用版式：</p>
+<table>
+<thead>
+<tr>
+<th>版式名称</th>
+<th>适用场景</th>
+<th>占位符与布局要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1_封面页</strong></td>
+<td>汇报首页</td>
+<td>居中或左对齐大标题（38 pt 加粗）、副标题（20 pt）、汇报人&#x2F;日期（16 pt）、右下角课题组&#x2F;单位 Logo 位</td>
+</tr>
+<tr>
+<td><strong>2_顶部导航-图文对照</strong></td>
+<td>科研结果主力页</td>
+<td><strong>顶部</strong>：章节导航条（见第三步）+ 结论句标题（24 pt） <strong>主体</strong>：左侧 60% 放图片占位符（放结果图&#x2F;结构图），右侧 40% 放文本框（18 pt 要点）</td>
+</tr>
+<tr>
+<td><strong>3_顶部导航-双图对比</strong></td>
+<td>实验&#x2F;模拟对比页</td>
+<td><strong>顶部</strong>：同上导航条 + 结论句标题 <strong>主体</strong>：左右等宽双图占位符（间距 0.8 cm），下方各配 1 个 14 pt 居中图注框</td>
+</tr>
+<tr>
+<td><strong>4_顶部导航-单图&#x2F;流程全景</strong></td>
+<td>方法路线&#x2F;机制图</td>
+<td><strong>顶部</strong>：同上导航条 + 结论句标题 <strong>主体</strong>：大面积居中图片或流程图区，底部留 1 行 16 pt 总结框</td>
+</tr>
+<tr>
+<td><strong>5_致谢与总结页</strong></td>
+<td>结尾与 Q&amp;A</td>
+<td>左侧 3–4 条核心 Take-home Message，右侧致谢与联系方式</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>操作技巧</strong>：在母版中点击 <strong><code>插入占位符</code> → <code>图片</code> &#x2F; <code>文本</code></strong>，这样回到普通视图后，直接点一下占位符图标就能插入图片，且图片会自动按框裁剪或对齐，不会乱跑。</p>
+</blockquote>
+<hr>
+<h3 id="第三步：制作“零抖动”章节导航条（进阶亮点）"><a href="#第三步：制作“零抖动”章节导航条（进阶亮点）" class="headerlink" title="第三步：制作“零抖动”章节导航条（进阶亮点）"></a>第三步：制作“零抖动”章节导航条（进阶亮点）</h3><p>如果你希望幻灯片顶部（或左侧）有 <code>背景 → 方法 → 结果 → 讨论</code> 的进度高亮效果，且翻页时位置完全不晃动，按以下方法制作：</p>
+<ol>
+<li><strong>在 <code>2_顶部导航-图文对照</code> 版式中画好 4 个圆角矩形</strong>：<ul>
+<li>尺寸统一（如宽 <code>3.2 cm</code>、高 <code>0.65 cm</code>、圆角调至最大胶囊状），横向等距排列在页面右上角或顶部居中。</li>
+<li><strong>未激活状态样式</strong>：填充 <code>无填充</code>（或 <code>#F8FAFC</code>），边框 <code>1 pt 实线 #CBD5E1</code>，文字 <code>12 pt 雾霾蓝 #64748B</code>。</li>
+<li><strong>当前激活状态样式</strong>：填充 <code>主色 #0F4C81</code>，边框 <code>无</code>，文字 <code>12 pt 纯白 加粗</code>。</li>
+</ul>
+</li>
+<li><strong>复制版式切换高亮</strong>：<ul>
+<li>将制作好导航条的版式右键 <strong><code>复制版式</code></strong> 3 次，分别命名为 <code>结果-图文对照</code>、<code>方法-图文对照</code>、<code>讨论-图文对照</code>。</li>
+<li>在每个复制版式中，<strong>只把对应章节的胶囊改成“激活状态”</strong>，其余保持未激活状态。</li>
+</ul>
+</li>
+<li><strong>实际使用时</strong>：回到普通编辑视图，只要右键页面 → <strong><code>版式</code></strong> 切换对应章节版式，导航条就会在原地精准切换高亮，完全不会出现手动复制粘贴导致的像素偏移。</li>
+</ol>
+<hr>
+<h3 id="第四步：保存为-potx-模板文件（一劳永逸）"><a href="#第四步：保存为-potx-模板文件（一劳永逸）" class="headerlink" title="第四步：保存为 .potx 模板文件（一劳永逸）"></a>第四步：保存为 <code>.potx</code> 模板文件（一劳永逸）</h3><ol>
+<li>点击 <strong><code>关闭母版视图</code></strong> 回到普通视图，删掉多余测试页。</li>
+<li>点击 <strong><code>文件</code> → <code>另存为</code></strong>，将保存类型改为 <strong><code>PowerPoint 模板 (\*.potx)</code></strong>，命名如 <code>Academic_Master_Template.potx</code>。</li>
+<li>以后每次新建汇报，直接双击这个 <code>.potx</code> 文件，就会自动基于这套视觉规范生成一份全新的 <code>.pptx</code> 文稿。</li>
+</ol>
+<p>如果你想针对你的具体展示内容继续微调这套母版，可以告诉我：</p>
+<ul>
+<li><strong>导航条位置偏好</strong>（顶部横向胶囊式 &#x2F; 左侧竖向侧边栏 &#x2F; 底部极简进度条）</li>
+<li><strong>单页典型内容密度</strong>（偏重多图拼接展示 &#x2F; 偏重公式与文字推导）</li>
+</ul>
+<p>我可以为你补充对应版式的<strong>具体像素&#x2F;厘米尺寸参数</strong>。</p>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/09/origami/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          折纸
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
