@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+
+
+
+<title>Harness 可以做什么 | 我的博客</title>
+
+
+
+<link rel="icon" href="/favicon.ico">
+
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/nprogress/nprogress.css">
+
+
+
+<script src="/lib/jquery.min.js"></script>
+
+
+<script src="/lib/iconify-icon.min.js"></script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+  };
+</script>
+
+
+<script src="/lib/nprogress/nprogress.js"></script>
+
+<script>
+  $(document).ready(() => {
+    NProgress.configure({
+      showSpinner: false,
+    });
+    NProgress.start();
+    $("#nprogress .bar").css({
+      background: "#de7441",
+    });
+    $("#nprogress .peg").css({
+      "box-shadow": "0 0 2px #de7441, 0 0 4px #de7441",
+    });
+    $("#nprogress .spinner-icon").css({
+      "border-top-color": "#de7441",
+      "border-left-color": "#de7441",
+    });
+    setTimeout(function () {
+      NProgress.done();
+      $(".fade").removeClass("out");
+    }, 800);
+  });
+</script>
+
+<script>
+  (function () {
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+    if (setting === "dark" || (prefersDark && setting !== "light"))
+      document.documentElement.classList.toggle("dark", true);
+    let isDark = document.documentElement.classList.contains("dark");
+  })();
+
+  $(document).ready(function () {
+    // init icon
+    const prefersDark =
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = document.documentElement.classList.contains("dark");
+    $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+
+    function toggleGiscusTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const giscusFrame = document.querySelector("iframe.giscus-frame");
+      if (giscusFrame) {
+        giscusFrame.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: isDark ? "dark" : "light",
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+    }
+
+    // toggle dark mode
+    function toggleDark() {
+      let isDark = document.documentElement.classList.contains("dark");
+      const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+      isDark = !isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      $("#theme-icon").attr("icon", isDark ? "ri:moon-line" : "ri:sun-line");
+      if (prefersDark === isDark) {
+        localStorage.setItem("hexo-color-scheme", "auto");
+      } else {
+        localStorage.setItem("hexo-color-scheme", isDark ? "dark" : "light");
+      }
+      toggleGiscusTheme();
+    }
+
+    // listen dark mode change
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        const setting = localStorage.getItem("hexo-color-scheme") || "auto";
+        if (setting === "auto") {
+          document.documentElement.classList.toggle("dark", e.matches);
+          $("#theme-icon").attr(
+            "icon",
+            e.matches ? "ri:moon-line" : "ri:sun-line"
+          );
+          toggleGiscusTheme();
+        }
+      });
+
+    $("#toggle-dark").click((event) => {
+      const isAppearanceTransition = document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!isAppearanceTransition) {
+        toggleDark()
+        return
+      }
+      const x = event.clientX
+      const y = event.clientY
+      const endRadius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      )
+      const transition = document.startViewTransition(async () => {
+        toggleDark()
+      })
+
+      transition.ready
+        .then(() => {
+          const isDark = document.documentElement.classList.contains("dark")
+          const clipPath = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ]
+          document.documentElement.animate(
+            {
+              clipPath: isDark
+                ? [...clipPath].reverse()
+                : clipPath,
+            },
+            {
+              duration: 400,
+              easing: 'ease-out',
+              pseudoElement: isDark
+                ? '::view-transition-old(root)'
+                : '::view-transition-new(root)',
+            },
+          )
+        })
+    });
+  });
+</script>
+
+
+
+
+
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="我的博客" type="application/rss+xml">
+</head>
+<body class="font-sans bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 relative">
+  <header class="fixed w-full px-5 py-1 z-10 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5">
+  <div class="max-auto">
+    <nav class="flex items-center text-base">
+      <a href="/" class="group">
+        <h2 class="font-medium tracking-tighterp text-l p-2">
+          <img class="w-5 mr-2 inline-block transition-transform group-hover:rotate-[30deg]" id="logo" src="/images/logo.svg" alt="我的博客" />
+          我的博客
+        </h2>
+      </a>
+      <div id="header-title" class="opacity-0 md:ml-2 md:mt-[0.1rem] text-xs font-medium whitespace-nowrap overflow-hidden overflow-ellipsis">
+        Harness 可以做什么
+      </div>
+      <div class="flex-1"></div>
+      <div class="flex items-center gap-3">
+        
+          <a class="hidden sm:flex" href="/archives/">文章</a>
+        
+          <a class="hidden sm:flex" href="/category/">分类</a>
+        
+          <a class="hidden sm:flex" href="/tag/">标签</a>
+        
+        
+          
+        
+        <a class="w-5 h-5 hidden sm:flex" title="RSS 订阅" href="/rss2.xml">
+          <iconify-icon width="20" icon="ri:rss-line"></iconify-icon>
+        </a>
+        <button type="button" class="w-5 h-5" title="切换明暗主题" aria-label="切换明暗主题" id="toggle-dark">
+          <iconify-icon width="20" icon="" id="theme-icon"></iconify-icon>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-3 ml-3 sm:hidden">
+        <button type="button" class="w-5 h-5" aria-label="打开菜单" id="open-menu">
+          <iconify-icon width="20" icon="carbon:menu" ></iconify-icon>
+        </button>
+        <button type="button" class="w-5 h-5 hidden" aria-label="关闭菜单" id="close-menu">
+          <iconify-icon  width="20" icon="carbon:close" ></iconify-icon>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+<div id="menu-panel" class="h-0 overflow-hidden sm:hidden fixed left-0 right-0 top-12 bottom-0 z-10">
+  <div id="menu-content" class="relative z-20 bg-white/95 dark:bg-zinc-900/95 px-6 sm:px-8 py-2 backdrop-blur-xl -translate-y-full transition-transform duration-300">
+    <ul class="nav flex flex-col sm:flex-row text-sm font-medium">
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/archives/" class="flex h-12 sm:h-auto items-center">文章</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/category/" class="flex h-12 sm:h-auto items-center">分类</a>
+        </li>
+      
+        <li class="nav-portfolio sm:mx-2 border-b sm:border-0 border-black/5 last:border-0 hover:text-main">
+          <a href="/tag/" class="flex h-12 sm:h-auto items-center">标签</a>
+        </li>
+      
+    </ul>
+  </div>
+  <div class="mask bg-black/20 absolute inset-0"></div>
+</div>
+
+  <main class="pt-14">
+    <!-- css -->
+
+<link rel="stylesheet" href="/lib/fancybox/fancybox.min.css">
+
+
+<link rel="stylesheet" href="/lib/tocbot/tocbot.min.css">
+
+<!-- toc -->
+
+  <!-- tocbot -->
+<nav class="post-toc toc text-sm w-48 relative top-32 right-0 opacity-70 hidden lg:block" style="position: fixed !important;"></nav>
+
+
+<section class="px-6 max-w-prose mx-auto md:px-0">
+  <!-- header -->
+  <header class="overflow-hidden pt-6 pb-6 md:pt-12">
+    <div class="pt-4 md:pt-6">
+      <h1 id="article-title" class="text-[2rem] font-bold leading-snug mb-4 md:mb-6 md:text-[2.6rem]">
+        Harness 可以做什么
+      </h1>
+      <div>
+        <section class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="carbon-calendar" ></iconify-icon>
+            <time>2026-12-12</time>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="ic:round-access-alarm" ></iconify-icon>
+            <span>11 min</span>
+          </span>
+          <span class="text-gray-400">·</span>
+          <span class="flex items-center gap-1">
+            <iconify-icon width="18" icon="icon-park-outline:font-search" ></iconify-icon>
+            <span>3.4k words</span>
+          </span>
+          
+            <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <span class="text-gray-400" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1" aria-live="polite">
+                <iconify-icon width="18" icon="mdi:eye-outline" aria-hidden="true"></iconify-icon>
+                <span>阅读量：<span id="page-views-status">加载中…</span><span id="busuanzi_container_page_pv" style="display:none"><span id="busuanzi_value_page_pv"></span> 次</span></span>
+              </span>
+            </span>
+          
+          
+        </section>
+      </div>
+    </div>
+  </header>
+  <!-- content -->
+  <article class="post-content prose m-auto slide-enter-content dark:prose-invert">
+    <h2 id="harness可以做什么"><a href="#harness可以做什么" class="headerlink" title="harness可以做什么"></a>harness可以做什么</h2><p>在 AI 智能体领域，<strong>Harness</strong>（通常指 Agent Harness &#x2F; Harness Engineering，驾驭工程）的核心作用是<strong>把大模型从“会聊天的文本生成器”变成“能在边界内稳定干活的执行层”</strong>——你可以把它理解为套在模型外面的运行时基础设施、护栏与反馈闭环（<code>Agent = LLM + Harness</code>）。 [<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">1</a>, <a target="_blank" rel="noopener" href="https://cloud.google.com/discover/agent-harness?hl=zh-CN">2</a>, <a target="_blank" rel="noopener" href="https://www.runoob.com/ai-agent/harness-engineering.html">3</a>]</p>
+<p>它具体能做这几件事：</p>
+<h3 id="1-接管长周期任务与状态管理"><a href="#1-接管长周期任务与状态管理" class="headerlink" title="1. 接管长周期任务与状态管理"></a>1. 接管长周期任务与状态管理</h3><ul>
+<li><p><strong>外部持久化与断点续跑</strong>：不让模型靠脑子硬记跨轮次状态，而是把会话、检查点、上下文压缩和按需检索交给外部层，任务中断后能恢复或分叉。</p>
+</li>
+<li><p><strong>循环推进与降级</strong>：管控“规划 → 调工具 → 观察 → 纠错”的循环，工具调用失败或输出格式不对时走重试、回退或重规划，而不是直接崩掉。 [<a target="_blank" rel="noopener" href="https://www.runoob.com/ai-agent/harness-engineering.html">1</a>, <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">2</a>, <a target="_blank" rel="noopener" href="https://myclaw.ai/zh-CN/blog/deepseek-harness">3</a>]</p>
+</li>
+</ul>
+<h3 id="2-跑自动化软件工程与多步工作流"><a href="#2-跑自动化软件工程与多步工作流" class="headerlink" title="2. 跑自动化软件工程与多步工作流"></a>2. 跑自动化软件工程与多步工作流</h3><ul>
+<li><p><strong>仓库级开发与排错</strong>：结合代码检索、Shell、文件编辑、独立工作区（如 worktree）和子代理，处理跨文件 Bug 定位、功能实现、PR 分诊与修复。</p>
+</li>
+<li><p><strong>多智能体协作与路由</strong>：把不同子任务分发给专业子代理或不同规格的模型（重规划用大模型、常规执行用小模型），平衡成本与吞吐。 [<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2024467854548894447">1</a>, <a target="_blank" rel="noopener" href="https://myclaw.ai/zh-CN/blog/deepseek-harness">2</a>, <a target="_blank" rel="noopener" href="https://cloud.google.com/discover/agent-harness?hl=zh-CN">3</a>, <a target="_blank" rel="noopener" href="https://www.datacamp.com/zh/blog/top-open-source-ai-agent-harnesses">4</a>, <a target="_blank" rel="noopener" href="https://www.kimi.com/resources/agent-harness">5</a>, <a target="_blank" rel="noopener" href="https://www.ithome.com/1/039/105.htm">6</a>]</p>
+</li>
+</ul>
+<h3 id="3-建立确定性“护栏”与自动验证"><a href="#3-建立确定性“护栏”与自动验证" class="headerlink" title="3. 建立确定性“护栏”与自动验证"></a>3. 建立确定性“护栏”与自动验证</h3><ul>
+<li><p><strong>前置引导</strong>：通过精简的入口规范（如 <code>AGENTS.md</code> &#x2F; <code>CLAUDE.md</code> 索引）和按需加载的技能&#x2F;文档，约束技术栈与边界。</p>
+</li>
+<li><p><strong>后置校验</strong>：把 Lint、类型检查、单元测试、结构测试挂进钩子或 CI，甚至让审核 Agent 做二次审查，没过就打回让模型自修。</p>
+</li>
+<li><p><strong>安全与权限隔离</strong>：用沙箱隔离、最小权限、审批门控、敏感词&#x2F;注入过滤，防止删库、越权或误操作。 [<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">1</a>, <a target="_blank" rel="noopener" href="https://openai.com/zh-Hant-HK/index/harness-engineering/">2</a>, <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2024467854548894447">3</a>, <a target="_blank" rel="noopener" href="https://www.runoob.com/ai-agent/harness-engineering.html">4</a>, <a target="_blank" rel="noopener" href="https://www.ithome.com/1/039/105.htm">5</a>]</p>
+</li>
+</ul>
+<h3 id="4-控制成本、做可观测性与持续治理"><a href="#4-控制成本、做可观测性与持续治理" class="headerlink" title="4. 控制成本、做可观测性与持续治理"></a>4. 控制成本、做可观测性与持续治理</h3><ul>
+<li><p><strong>预算与配额</strong>：限制 Token、API 调用、超时与并发，防止长任务把账单跑爆。</p>
+</li>
+<li><p><strong>轨迹回放与评估</strong>：记录完整的事件流（输入、工具调用、上下文注入、失败点），方便复盘、做基线对比（例如切换不同 Harness 评估模型表现）。</p>
+</li>
+<li><p><strong>熵增清理</strong>：用定时任务或后台 Agent 清理过时文档、架构漂移和重复债。 [<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">1</a>, <a target="_blank" rel="noopener" href="https://openai.com/zh-Hant-HK/index/harness-engineering/">2</a>, <a target="_blank" rel="noopener" href="https://myclaw.ai/zh-CN/blog/deepseek-harness">3</a>, <a target="_blank" rel="noopener" href="https://www.runoob.com/ai-agent/harness-engineering.html">4</a>]</p>
+</li>
+</ul>
+<h3 id="5-扩展到日常研究、运维与个人自动化"><a href="#5-扩展到日常研究、运维与个人自动化" class="headerlink" title="5. 扩展到日常研究、运维与个人自动化"></a>5. 扩展到日常研究、运维与个人自动化</h3><ul>
+<li>除了写代码，也常用于企业数据检索与分析、DevOps 突发事件诊断、带审批的文档&#x2F;合规核验，以及带持久记忆的个人工作流。 [<a target="_blank" rel="noopener" href="https://cloud.google.com/discover/agent-harness?hl=zh-CN">1</a>, <a target="_blank" rel="noopener" href="https://www.datacamp.com/zh/blog/top-open-source-ai-agent-harnesses">2</a>, <a target="_blank" rel="noopener" href="https://www.ithome.com/1/039/105.htm">3</a>]</li>
+</ul>
+<p>想进一步看细节的话，可以参考<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">爆火的Harness Engineering，到底是什么，能做什么？</a>（侧重架构与治理）、<a target="_blank" rel="noopener" href="https://www.datacamp.com/zh/blog/top-open-source-ai-agent-harnesses">2026 年十大开源 AI 代理 Harness</a>（侧重工具选型）或<a target="_blank" rel="noopener" href="https://www.ithome.com/1/039/105.htm">Harness是什么，哪些框架好用？</a>（侧重分层与核验）。 [<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/2027341839666094157">1</a>, <a target="_blank" rel="noopener" href="https://www.datacamp.com/zh/blog/top-open-source-ai-agent-harnesses">2</a>, <a target="_blank" rel="noopener" href="https://www.ithome.com/1/039/105.htm">3</a>]</p>
+<p>如果你想往某个方向落地，可以告诉我你的：</p>
+<ul>
+<li><strong>使用场景</strong>（科研代码&#x2F;复现流水线、日常编码、企业工作流或评估实验）</li>
+<li><strong>已有栈</strong>（本地 CLI、Agent 框架、CI&#x2F;沙箱环境）</li>
+<li><strong>核心痛点</strong>（幻觉&#x2F;返工、上下文爆掉、权限风险、成本失控）</li>
+</ul>
+<p>我可以帮你拆解该搭哪几层护栏和验证闭环。</p>
+<h2 id="哪些事情可以交给harness，哪些不要"><a href="#哪些事情可以交给harness，哪些不要" class="headerlink" title="哪些事情可以交给harness，哪些不要"></a>哪些事情可以交给harness，哪些不要</h2><p>划分的黄金法则是：<strong>凡是能用确定性规则验证（测试、Lint、格式、断言）的苦力活交给 Harness；凡是需要领域直觉、科学判断、高风险不可逆决策的拍板活留给自己。</strong></p>
+<p>结合工程和科研开发的实际工作流，具体边界如下：</p>
+<h3 id="一、放心交给-Harness-的事（有明确“对错标准”的局部执行）"><a href="#一、放心交给-Harness-的事（有明确“对错标准”的局部执行）" class="headerlink" title="一、放心交给 Harness 的事（有明确“对错标准”的局部执行）"></a>一、放心交给 Harness 的事（有明确“对错标准”的局部执行）</h3><ol>
+<li><strong>样板与胶水代码生成</strong><ul>
+<li>搭项目骨架、写 CLI 参数解析（<code>argparse</code>&#x2F;<code>typer</code>）、配置文件读取、日志与随机种子固定、格式转换脚本等。</li>
+</ul>
+</li>
+<li><strong>有明确输入输出规格的纯函数实现</strong><ul>
+<li>比如你已经定义好函数签名、输入输出维度和物理&#x2F;数学逻辑（如某个滤波算子、特征提取函数），让它按规范写实现并补全 Type Hints。</li>
+</ul>
+</li>
+<li><strong>自动化测试与静态检查闭环</strong><ul>
+<li>编写 <code>pytest</code> 单元测试、构造边界条件（空输入、NaN、形状不匹配）、跑 <code>ruff</code> 格式化与代码检查，报错后自动循环修复直到全绿。</li>
+</ul>
+</li>
+<li><strong>重复性重构与文档同步</strong><ul>
+<li>跨文件重命名变量&#x2F;模块、给已有函数补全 Docstring、更新 README 目录结构、清理死代码与未使用的导入。</li>
+</ul>
+</li>
+<li><strong>批量排错与日志分析</strong><ul>
+<li>根据明确的 Traceback 报错信息定位依赖冲突、路径错误或内存溢出点，并给出最小化修复补丁。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="二、绝对不要交给-Harness-的事（缺“客观裁判”或代价极高）"><a href="#二、绝对不要交给-Harness-的事（缺“客观裁判”或代价极高）" class="headerlink" title="二、绝对不要交给 Harness 的事（缺“客观裁判”或代价极高）"></a>二、绝对不要交给 Harness 的事（缺“客观裁判”或代价极高）</h3><ol>
+<li><strong>核心科学假设、算法设计与评价指标定义</strong><ul>
+<li>用什么物理模型、损失函数怎么设计、如何证明结论成立——Harness 倾向于“让代码跑通、让指标好看”，甚至可能通过凑参数、改测试断言来“作弊”（Reward Hacking），绝不能让它替你做方法论决策。</li>
+</ul>
+</li>
+<li><strong>数据清洗的“语义取舍”与异常值剔除</strong><ul>
+<li>删掉某批噪声数据、插值填补缺失值，本质上是在修改你的实验证据。机器不知道某个异常峰是仪器伪影还是关键物理现象，必须由你亲自审阅并拍板。</li>
+</ul>
+</li>
+<li><strong>最终结果解读与可视化叙事</strong><ul>
+<li>论文或汇报里的核心图表传达什么结论、误差棒代表什么物理意义、局限性怎么讨论，需要人的全局洞察，不能交给流水线自动下定论。</li>
+</ul>
+</li>
+<li><strong>无人工审批的不可逆外部操作</strong><ul>
+<li>强制推送（<code>git push --force</code>）、删除原始实验数据、修改生产环境配置、对外发送邮件或花钱调高算力配额等，必须设人工审批门控（Human-in-the-loop）。</li>
+</ul>
+</li>
+<li><strong>模糊不清的需求探索</strong><ul>
+<li>当你自己还没想清楚“到底要解决什么问题”时，直接开 Harness 自动化跑只会高速产出一堆看似规范、实则南辕北辙的代码垃圾。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="实用配合姿势：你当“总架构师-审稿人”，Harness-当“博士生-初级工程师”"><a href="#实用配合姿势：你当“总架构师-审稿人”，Harness-当“博士生-初级工程师”" class="headerlink" title="实用配合姿势：你当“总架构师 + 审稿人”，Harness 当“博士生&#x2F;初级工程师”"></a>实用配合姿势：你当“总架构师 + 审稿人”，Harness 当“博士生&#x2F;初级工程师”</h3><ul>
+<li><strong>你负责</strong>：写清楚 <code>AGENTS.md</code> 规范 → 拆解模块接口 → 写核心算法与验收标准（比如“输入张量 A，输出误差小于 10⁻⁵”）。</li>
+<li><strong>Harness 负责</strong>：在隔离分支里填代码、跑测试、修 Lint、整理文档，最后交给你做 <code>git diff</code> 审查。</li>
+</ul>
+<p>如果你正在搭具体的工作流，可以告诉我你目前最想自动化的<strong>具体环节</strong>（例如数据处理流水线、单元测试补全，还是多文件重构），我可以帮你设计一份可直接放进仓库的 <strong>AGENTS.md 边界约束模板</strong></p>
+<h2 id="怎样叫还没想清楚“到底要解决什么问题”时，怎样叫想清楚了"><a href="#怎样叫还没想清楚“到底要解决什么问题”时，怎样叫想清楚了" class="headerlink" title="怎样叫还没想清楚“到底要解决什么问题”时，怎样叫想清楚了"></a>怎样叫还没想清楚“到底要解决什么问题”时，怎样叫想清楚了</h2><p>判断的唯一客观标准是：<strong>你能不能在不涉及具体代码实现的前提下，把任务的“输入、输出、不可逾越的边界、以及验收红线”写成一份让毫无背景的人（或机器）不会产生歧义的说明书。</strong></p>
+<p>可以用下面这张对照表来快速自检：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>还没想清楚（别开 Harness）</th>
+<th>已经想清楚了（可以放手跑）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>目标描述</strong></td>
+<td><strong>形容词驱动</strong>：“帮我优化一下预处理流程”、“让重构效果更好、更快一点”。</td>
+<td><strong>名词与动词驱动</strong>：“把输入序列按阈值 T 降噪并对齐尺寸，单次处理耗时压到 2 秒内”。</td>
+</tr>
+<tr>
+<td><strong>输入与输出</strong></td>
+<td><strong>模糊的统称</strong>：“处理这批实验数据，生成结果文件”。</td>
+<td><strong>明确的数据契约</strong>：明确输入格式、形状、单位、缺失值约定，以及输出文件名、结构、数据类型（如 <code>float32</code> 数组）。</td>
+</tr>
+<tr>
+<td><strong>验收标准</strong></td>
+<td><strong>事后看感觉</strong>：“跑出来我看看对不对”。</td>
+<td><strong>事前写断言</strong>：能提前写出判定“成功”的硬指标（如：与解析解误差 &lt; 10⁻⁵、边界条件守恒、特定测试集全通过）。</td>
+</tr>
+<tr>
+<td><strong>异常与边界</strong></td>
+<td><strong>只管理想情况</strong>：默认数据都是干净、规范的。</td>
+<td><strong>明确失败策略</strong>：遇到坏帧、NaN 或维度不匹配时，是报错终止、跳过记录日志，还是按特定规则插值。</td>
+</tr>
+<tr>
+<td><strong>方案路径</strong></td>
+<td><strong>边写边试</strong>：不确定该用方法 A 还是方法 B，指望 AI 帮自己探索出路。</td>
+<td><strong>路径已收敛</strong>：核心方法已敲定，剩下的只是按图施工的工程组装和批量验证。</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="3-个最直观的“想清楚了”自测动作（起跑前花-3-分钟检查）"><a href="#3-个最直观的“想清楚了”自测动作（起跑前花-3-分钟检查）" class="headerlink" title="3 个最直观的“想清楚了”自测动作（起跑前花 3 分钟检查）"></a>3 个最直观的“想清楚了”自测动作（起跑前花 3 分钟检查）</h3><ol>
+<li><strong>能不能先写出“失败的测试”（Test-First）？</strong><br> 在让 Harness 写一行业务代码前，你能不能先写出 2~3 个断言（比如 <code>assert output.shape == expected_shape</code> 或已知小样本的解析验证）？写得出来，说明你想清楚了；写不出来，说明你连“什么叫对”都没定义好。</li>
+<li><strong>能不能把需求压缩成 5 行以内的“输入 → 变换 → 输出”？</strong><br> 如果描述需求时你还在频繁使用“或者”、“看情况”、“尽量”、“大概”这类词，说明核心逻辑还有分叉没收敛，此时应该先用普通对话模式跟 AI 头脑风暴，而不是开 Harness 自动化执行。</li>
+<li><strong>有没有划定“禁止修改区”？</strong><br> 你知道哪些核心公式、原始数据路径或底层接口是<strong>绝对不能动</strong>的，并且能写进约束里（例如“允许修改 <code>src/utils/</code>，严禁改动 <code>src/core/loss.py</code> 的数学定义”）。</li>
+</ol>
+<p>简言之：<strong>还在“找方向、定物理&#x2F;业务逻辑”时，用对话模式探索；一旦进入“规则已定、需要严谨实现并反复验证”的阶段，立刻切进 Harness。</strong></p>
+<p>如果你手头正有一个准备开工的任务，可以把你的初步想法（哪怕只有一两句话）发给我，我帮你把它拆解并检验成一份可直接交给 Harness 执行的输入&#x2F;输出与验收标准清单。</p>
+<h2 id="怎样达到：想清楚“到底要解决什么问题”。-pipeline"><a href="#怎样达到：想清楚“到底要解决什么问题”。-pipeline" class="headerlink" title="怎样达到：想清楚“到底要解决什么问题”。 pipeline"></a>怎样达到：想清楚“到底要解决什么问题”。 pipeline</h2><p>把一个模糊念头收敛成可直接交给 Harness 执行的清晰规格，可以按这 <strong>5 步收敛 Pipeline</strong> 走（全程不写正式业务代码，只产出规格与验证门槛）：</p>
+<h3 id="第-1-步：问题与场景锚定（消灭形容词）"><a href="#第-1-步：问题与场景锚定（消灭形容词）" class="headerlink" title="第 1 步：问题与场景锚定（消灭形容词）"></a>第 1 步：问题与场景锚定（消灭形容词）</h3><ul>
+<li><strong>动作</strong>：把“我要优化&#x2F;重构&#x2F;处理 X”强制改写成“<strong>在什么前置条件下，当前卡在什么具体现象，导致下游无法推进</strong>”。</li>
+<li><strong>产物</strong>：1 句话现状痛点 + 1 句话预期结果。</li>
+<li><strong>卡点自检</strong>：如果里面出现“更好、更快、更清晰”等词，必须逼自己换成可量化的物理量或指标（如信噪比提升、耗时从 10s 降到 1s、消除特定伪影）。</li>
+</ul>
+<h3 id="第-2-步：路径探索与收敛（单选拍板）"><a href="#第-2-步：路径探索与收敛（单选拍板）" class="headerlink" title="第 2 步：路径探索与收敛（单选拍板）"></a>第 2 步：路径探索与收敛（单选拍板）</h3><ul>
+<li><strong>动作</strong>：用普通对话模式（不要开自动化 Harness）让 AI 列出 2~3 种解决思路及其前提假设、计算代价与风险。</li>
+<li><strong>产物</strong>：你亲自拍板选定<strong>唯一技术路线</strong>，并明确排除其他备选方案。</li>
+<li><strong>卡点自检</strong>：只要还在犹豫“用方法 A 还是方法 B”，就绝对不进入下一步。</li>
+</ul>
+<h3 id="第-3-步：定义数据契约与边界（画死接口）"><a href="#第-3-步：定义数据契约与边界（画死接口）" class="headerlink" title="第 3 步：定义数据契约与边界（画死接口）"></a>第 3 步：定义数据契约与边界（画死接口）</h3><ul>
+<li><strong>动作</strong>：像签合同一样写出模块的输入、输出和异常兜底规则。</li>
+<li><strong>产物</strong>：<ul>
+<li><strong>输入</strong>：具体文件格式、数据结构&#x2F;形状、单位、数值范围。</li>
+<li><strong>输出</strong>：具体文件命名、字段&#x2F;张量维度、数据类型。</li>
+<li><strong>异常策略</strong>：遇到空值、维度不匹配或坏数据时，明确是直接 <code>raise ValueError</code> 终止，还是跳过并记入警告日志。</li>
+</ul>
+</li>
+</ul>
+<h3 id="第-4-步：划定“禁区”与最小改动面（防越权）"><a href="#第-4-步：划定“禁区”与最小改动面（防越权）" class="headerlink" title="第 4 步：划定“禁区”与最小改动面（防越权）"></a>第 4 步：划定“禁区”与最小改动面（防越权）</h3><ul>
+<li><strong>动作</strong>：明确哪些文件、核心公式或原始数据目录是只读不可碰的，哪些目录允许自由修改。</li>
+<li><strong>产物</strong>：一份简短的 <code>Scope &amp; Constraints</code> 列表（Allowed &#x2F; Forbidden）。</li>
+</ul>
+<h3 id="第-5-步：前置编写“验收测试”（Test-First-门禁）"><a href="#第-5-步：前置编写“验收测试”（Test-First-门禁）" class="headerlink" title="第 5 步：前置编写“验收测试”（Test-First 门禁）"></a>第 5 步：前置编写“验收测试”（Test-First 门禁）</h3><ul>
+<li><strong>动作</strong>：在写任何实现代码前，先用极小的合成数据（Toy Data）或已知解析解写出 2~3 个硬性断言。</li>
+<li><strong>产物</strong>：一个目前必然报错的 <code>test_xxx.py</code>（包含格式检查、守恒定律&#x2F;边界条件校验、基准精度阈值）。</li>
+<li><strong>准出标准</strong>：<strong>只有当这 5 步的产物全部齐备，才算“想清楚了”，此时正式把任务连同测试用例一起丢给 Harness 自动闭环执行。</strong></li>
+</ul>
+<hr>
+<h3 id="10-分钟速通提示词（可直接用来逼自己收敛）"><a href="#10-分钟速通提示词（可直接用来逼自己收敛）" class="headerlink" title="10 分钟速通提示词（可直接用来逼自己收敛）"></a>10 分钟速通提示词（可直接用来逼自己收敛）</h3><p>当你脑子还是一团浆糊时，可以直接把下面这段话发给普通对话窗口：</p>
+<blockquote>
+<p>“我现在有一个模糊想法：[填入你的想法]。请先不要写任何业务代码，用苏格拉底式提问，每次只问我 2 个最关键的问题，帮我依次收敛出：①可量化的目标、②唯一技术路线、③精确的输入输出格式与异常边界、④可写进 pytest 的验收断言。直到这些全部明确后再停止。”</p>
+</blockquote>
+
+  </article>
+  <!-- tag -->
+  <div class="mt-12 pt-6 border-t border-gray-200">
+    
+  </div>
+  <!-- prev and next -->
+  <div class="flex justify-between mt-12 pt-6 border-t border-gray-200">
+    <div>
+      
+    </div>
+    <div>
+      
+        <a href="/2026/12/11/partners-friendship-family-and-work/" class="text-sm text-gray-400 hover:text-gray-500 flex justify-center">
+          恋人和朋友有什么区别？
+          <iconify-icon width="20" icon="ri:arrow-right-s-line" data-inline="false"></iconify-icon>
+        </a>
+      
+    </div>
+  </div>
+  <!-- comment -->
+  <div class="article-comments mt-12">
+    
+
+  </div>
+</section>
+<!-- js inspect -->
+
+<script src="/lib/clipboard.min.js"></script>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+        preferredFont: "TeX",
+        availableFonts: ["STIX","TeX"],
+        linebreaks: { automatic:true },
+        EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+        inlineMath: [ ["$", "$"], ["\\(","\\)"] ],
+        processEscapes: true,
+        ignoreClass: "tex2jax_ignore|dno",
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+        equationNumbers: { autoNumber: "AMS" },
+        noUndefined: { attributes: { mathcolor: "red", mathbackground: "#FFEEEE", mathsize: "90%" } },
+        Macros: { href: "{}" }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+      for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+  });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  $(document).ready(() => {
+    const maraidConfig = {
+      theme: "default",
+      logLevel: 3,
+      flowchart: { curve: "linear" },
+      gantt: { axisFormat: "%m/%d/%Y" },
+      sequence: { actorMargin: 50 },
+    };
+    mermaid.initialize(maraidConfig);
+  });
+</script>
+
+
+
+<script src="/lib/fancybox/fancybox.umd.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+    $('.post-content').each(function(i){
+      $(this).find('img').each(function(){
+        if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+        var alt = this.alt;
+        if (alt) $(this).after('<span class="fancybox-alt">' + alt + '</span>');
+        $(this).wrap('<a class="fancybox-img" href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      });
+      $(this).find('.fancybox').each(function(){
+        $(this).attr('rel', 'article' + i);
+      });
+    });
+
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        // options
+    })
+  })
+</script>
+
+<!-- tocbot begin -->
+
+<script src="/lib/tocbot/tocbot.min.js"></script>
+
+<script>
+  $(document).ready(() => {
+      tocbot.init({
+        // Where to render the table of contents.
+        tocSelector: '.post-toc',
+        // Where to grab the headings to build the table of contents.
+        contentSelector: '.post-content',
+        // Which headings to grab inside of the contentSelector element.
+        headingSelector: 'h1, h2, h3',
+        // For headings inside relative or absolute positioned containers within content.
+        hasInnerContainers: true,
+    });
+  })
+</script>
+<!-- tocbot end -->
+
+
+  </main>
+  <footer class="flex flex-col h-40 items-center justify-center text-gray-400 text-sm">
+  <!-- busuanzi -->
+  
+<script defer src="/js/page-views.js" data-site-url="https://niuyihao.github.io"></script>
+
+
+  <!-- copyright -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color: inherit;">主题许可 CC BY-NC-SA 4.0</a>
+    <span>© 2026 我的博客</span>
+    <iconify-icon width="18" icon="emojione-monotone:maple-leaf" ></iconify-icon>
+    <a href="https://github.com/xbmlz" target="_blank" rel="noopener noreferrer">主题作者 xbmlz</a>
+  </div>
+  <!-- powered by -->
+  <div class="flex flex-wrap items-center justify-center gap-2 px-4 text-center">
+    <span>Powered by</span>
+    <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a>
+    <span>&</span>
+    <a href="https://github.com/xbmlz/hexo-theme-maple" target="_blank" rel="noopener noreferrer">Maple</a>
+  </div>
+
+</footer>
+
+  <div class="back-to-top box-border fixed right-6 z-1024 -bottom-20 rounded py-1 px-1 bg-slate-900 opacity-60 text-white cursor-pointer text-center dark:bg-slate-600">
+    <span class="flex justify-center items-center text-sm">
+      <iconify-icon width="18" icon="ion:arrow-up-c" id="go-top"></iconify-icon>
+      <span id="scrollpercent"><span>0</span> %</span>
+    </span>
+  </div>
+  
+<script src="/js/main.js"></script>
+
+
+  <script>
+    $(document).ready(function () {
+      const mapleCount = "10";
+      const speed = "0.5";
+      const mapleEl = document.getElementById("maple");
+      const maples = Array.from({ length: mapleCount }).map(() => {
+        const maple = document.createElement("div");
+        const scale = Math.random() * 0.5 + 0.5;
+        const offset = Math.random() * 2 - 1;
+        const x = Math.random() * mapleEl.clientWidth;
+        const y = -Math.random() * mapleEl.clientHeight;
+        const duration = 10 / speed;
+        const delay = -duration;
+        maple.className = "maple";
+        maple.style.width = `${24 * scale}px`;
+        maple.style.height = `${24 * scale}px`;
+        maple.style.left = `${x}px`;
+        maple.style.top = `${y}px`;
+        maple.style.setProperty("--maple-fall-offset", offset);
+        maple.style.setProperty("--maple-fall-height", `${Math.abs(y) + mapleEl.clientHeight}px`);
+        maple.style.animation = `fall ${duration}s linear infinite`;
+        maple.style.animationDelay = `${delay}s`;
+        mapleEl.appendChild(maple)
+        return maple
+      })
+    });
+  </script>
+  
+
+
+  <div class="fixed top-0 bottom-0 left-0 right-0 pointer-events-none print:hidden" id="maple"></div>
+</body>
+
+</html>
